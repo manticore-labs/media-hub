@@ -521,31 +521,42 @@
     }
     .step span { font-size: 13px; color: var(--muted); line-height: 1.4; }
 
-    @media (max-width: 900px) {
-      /* Half-window / narrow: scroll page. Inactive screens must NOT keep 100dvh in flow
-         (that left a blank viewport above the active screen). */
-      body { overflow: auto; }
-      .stage { height: auto; min-height: 100dvh; overflow: visible; }
+    @media (max-width: 1100px) {
+      /* Half-window / narrow: vertical scroll only. Clip X so orbs/padding don't create a sideways gutter. */
+      html, body { overflow-x: hidden; overflow-y: auto; max-width: 100%; }
+      .stage {
+        height: auto; min-height: 100dvh;
+        overflow-x: hidden; overflow-y: visible;
+        width: 100%; max-width: 100%;
+      }
+      .bg, .orb { pointer-events: none; }
+      .orb { display: none; }
       .screen {
         position: absolute; inset: 0;
         height: auto; min-height: 0;
         overflow: hidden;
+        width: 100%; max-width: 100%;
       }
       .screen.active {
         position: relative; inset: auto;
         height: auto; min-height: 100dvh;
-        overflow: visible;
+        overflow-x: hidden; overflow-y: visible;
+        width: 100%; max-width: 100%;
       }
       .screen:not(.active) {
         visibility: hidden; pointer-events: none;
         height: 0; min-height: 0; overflow: hidden;
         transform: none;
       }
-      .hero, .cards, .steps { grid-template-columns: 1fr; }
-      .hero { padding: 12px 24px 40px; gap: 28px; align-items: start; }
-      .board { padding: 0 20px 28px; }
-      .card { min-height: 0; }
-      .preview svg { max-height: 280px; width: 100%; }
+      .hero, .cards, .steps, .board-head { grid-template-columns: 1fr; }
+      .board-head { display: grid; gap: 8px; align-items: start; }
+      .hero { padding: 12px 16px 32px; gap: 20px; align-items: start; }
+      .board { padding: 0 16px 24px; width: 100%; max-width: 100%; box-sizing: border-box; }
+      .cards { width: 100%; max-width: 100%; min-width: 0; }
+      .card { min-height: 0; width: 100%; max-width: 100%; box-sizing: border-box; }
+      .preview svg { max-height: 240px; width: 100%; }
+      .topbar { max-width: 100%; box-sizing: border-box; }
+      .dock { flex-direction: column; align-items: stretch; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -801,11 +812,20 @@ body{background:#060b18}
 .overlay.open .dialog{animation:dlgIn .3s var(--ease) both}
 @keyframes dlgIn{from{opacity:0; transform:translateY(12px) scale(.98)} to{opacity:1; transform:none}}
 
-@media (max-width:960px){
+@media (max-width:1100px){
+  html,body{overflow-x:hidden !important; max-width:100% !important}
+  .stage,.screen.active,.board,.hero,.topbar,.cards,.card{
+    max-width:100% !important; width:100% !important; min-width:0 !important;
+    box-sizing:border-box !important;
+  }
   .hero{grid-template-columns:1fr !important; align-items:start !important}
   .cards{grid-template-columns:1fr !important}
-  .proof-row{grid-template-columns:1fr 1fr !important}
-  .preview svg{max-height:280px; width:100%}
+  .proof-row{grid-template-columns:1fr !important}
+  .preview svg,.card-art svg{max-height:220px !important; width:100% !important; height:auto !important}
+  .screen > .topbar,.screen > .hero,.screen > .board{
+    padding-left:16px !important; padding-right:16px !important;
+  }
+  .orb{display:none !important}
 }
 @media (prefers-reduced-motion:reduce){
   .preview::before,.preview,.rise,#screen-2.active .card,.overlay.open .dialog{
