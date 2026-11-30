@@ -1,17 +1,11 @@
 # media-hub
 
-Hub de materiales Manticore Labs para compartir por enlace (GitHub Pages).
+Materiales Manticore Labs para compartir por **enlace directo** (GitHub Pages).
 
-## Clientes
-
-| Ruta | Cliente |
-|------|---------|
-| [`/farmacias911/`](./farmacias911/) | Farmacias 911 & Boticas Unidas |
+La raíz `/` redirige a [manticore-labs.com](https://manticore-labs.com) — no lista clientes.
 
 ## Deploy
 
 GitHub Pages desde la rama `main`, carpeta `/` (root).
 
-URL típica del brochure:
-
-`https://manticore-labs.github.io/media-hub/farmacias911/`
+Los deep links de cliente se comparten fuera de este README (no catalogar aquí).
