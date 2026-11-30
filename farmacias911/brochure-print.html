@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Manticore Labs — Propuesta Farmacias 911</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #0b1220; color: #fff; font-family: "IBM Plex Sans", sans-serif; }
+    .page {
+      width: 210mm; height: 297mm;
+      page-break-after: always;
+      break-after: page;
+      position: relative;
+      overflow: hidden;
+      background: #0b1220;
+    }
+    .page:last-child { page-break-after: auto; break-after: auto; }
+    .page img.fill {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      object-position: center top;
+      background: #0b1220;
+      display: block;
+    }
+    .text-page {
+      padding: 18mm 16mm 16mm;
+      display: flex;
+      flex-direction: column;
+      gap: 10mm;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; font-size: 12px; color: #e8b923;
+    }
+    .brand img { height: 28px; width: auto; }
+    h1 {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 28px; line-height: 1.15; letter-spacing: -0.02em;
+      max-width: 18ch;
+    }
+    .lead { margin: 0; color: #c5cddb; font-size: 13.5px; line-height: 1.5; max-width: 62ch; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+    .card {
+      border: 1px solid rgba(232,185,35,0.35);
+      background: #101a2c;
+      padding: 5mm 5mm 4.5mm;
+      border-radius: 2px;
+    }
+    .card h2 {
+      margin: 0 0 2mm;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13px; color: #e8b923; letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .card p, .card li { margin: 0; color: #c5cddb; font-size: 12.5px; line-height: 1.45; }
+    .card ul { margin: 0; padding-left: 4mm; }
+    .card li + li { margin-top: 1.5mm; }
+    .full { grid-column: 1 / -1; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin-top: 2mm; }
+    .step {
+      border-top: 2px solid #e8b923;
+      padding-top: 3mm;
+    }
+    .step b {
+      display: block;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12.5px; color: #fff; margin-bottom: 1.5mm;
+    }
+    .step span { font-size: 12px; color: #c5cddb; line-height: 1.4; }
+    .footer {
+      margin-top: auto;
+      display: flex; justify-content: space-between; align-items: end; gap: 8mm;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 4mm;
+      font-size: 12px; color: #c5cddb;
+    }
+    .footer a { color: #e8b923; text-decoration: none; }
+    .cta {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12px; font-weight: 700; color: #0b1220;
+      background: #e8b923; padding: 3mm 4mm; display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <section class="page">
+    <img class="fill" src="assets/infografia-confianza.jpg" alt="Manticore Labs — 8 años de trayectoria" />
+  </section>
+
+  <section class="page">
+    <img class="fill" src="assets/infografia-soluciones.jpg" alt="Soluciones logísticas e integración" />
+  </section>
+
+  <section class="page text-page">
+    <div class="brand">
+      <img src="assets/logo.png" alt="" />
+      <span>Manticore Labs · Farmacias 911 &amp; Boticas Unidas</span>
+    </div>
+    <div>
+      <h1>Propuesta inicial post-reunión</h1>
+      <p class="lead" style="margin-top:4mm">A partir de lo conversado el 26 de noviembre: acoplar lo que ya corre entre Boticas Unidas (bodega/despacho) y Farmacias 911 (red de venta), sin reescribir sus sistemas. Empezamos por un frente medible, con prototipo validado antes de contrato.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Frente sugerido</h2>
+        <p><strong style="color:#fff">Demanda y abastecimiento</strong> — ventas + stock → reposición por local antes del quiebre. Zona piloto, contraste vs pedido actual.</p>
+      </div>
+      <div class="card">
+        <h2>Otros frentes</h2>
+        <ul>
+          <li><strong style="color:#fff">Conciliación y bots</strong> — liquidaciones vs libros cuando el tercero no abre API.</li>
+          <li><strong style="color:#fff">Documentos y permisos</strong> — roles entre empresas y evidencia auditable.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Soluciones que aplican a su operación</h2>
+        <ul>
+          <li>Predicción de demanda y reabastecimiento multi-local</li>
+          <li>Control de inventario / lotes y vencimientos (FEFO)</li>
+          <li>Bots de datos e IA cuando no hay API</li>
+          <li>Capa de integración (APIs, eventos, colas)</li>
+          <li>Centralización y conciliación de pedidos / liquidaciones</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Impacto típico (referencia industria)</h2>
+        <ul>
+          <li>−60% a −80% tiempo de procesamiento documental</li>
+          <li>Exactitud de inventario 98%–99.5%</li>
+          <li>−20% a −35% tiempos order-to-delivery</li>
+          <li>ROI orientativo 6–14 meses</li>
+        </ul>
+      </div>
+      <div class="card full">
+        <h2>Cómo trabajamos</h2>
+        <div class="steps">
+          <div class="step"><b>1 · Alcance</b><span>Frente, datos y accesos mínimos. ~60 min.</span></div>
+          <div class="step"><b>2 · Prototipo</b><span>Sobre sus datos reales. Gerencia + operación validan.</span></div>
+          <div class="step"><b>3 · Entrega</b><span>Acoplado a su ambiente. Pago por fases: inicio + entrega.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>
+        <div class="cta">Agendar 2.ª reunión</div>
+        <p style="margin:3mm 0 0">Versión web (detalle interactivo):<br />
+          <a href="https://manticore-labs.github.io/media-hub/farmacias911/">manticore-labs.github.io/media-hub/farmacias911/</a>
+        </p>
+      </div>
+      <div style="text-align:right">
+        manticore-labs.com<br />
+        8 años · 100% proyectos en producción
+      </div>
+    </div>
+  </section>
+</body>
+</html>
