@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Software a medida por módulos · Manticore Labs</title>
+  <meta name="description" content="Plataformas web, APIs y apps de campo que funcionan sin señal. 8 años y 20 proyectos entregados. Agende una auditoría técnica de 30 minutos, sin costo.">
+  <link rel="preconnect" href="https://api.leadconnectorhq.com" crossorigin>
+  <link rel="icon" href="https://manticorelabs.site/favicon.ico">
+</head>
+<body style="margin:0;background:#0b0d11;">
+<div id="manticore-b1">
+
+<!-- GHL ya hace preconnect a fonts.gstatic, backend, images.leadconnectorhq
+     y cdn.filesafe. El único origen crítico que falta es el del iframe del
+     calendario. Un solo preconnect propio: pasarse de cuatro es penalizado. -->
+<link rel="preconnect" href="https://api.leadconnectorhq.com" crossorigin>
+
+<style>
+  html{scroll-behavior:smooth;}
+  html,body{overflow-x:clip;}
+  /* Aire arriba del calendario al llegar por un botón. Selector global a
+     propósito: el calendario es un elemento de GHL y vive fuera de este bloque.
+     Va por id y por clase, para que siga funcionando si GHL regenera el id. */
+  #calendar-GGLDF6atlF,.c-calendar{scroll-margin-top:28px;}
+
+  /* ====================== FUENTES ======================
+     Inter y Red Hat Display son las dos familias que carga manticore-labs.com.
+     Las dos son variables: un solo archivo por familia cubre todos los pesos.
+     Solo el subset 'latin', que cubre el español completo (áéíóúñÑü¿¡ caen
+     dentro de U+0000-00FF), así el navegador nunca baja latin-ext. */
+  @font-face{
+    font-family:'Inter';
+    font-style:normal;
+    font-weight:400 700;
+    font-display:swap;
+    src:url(https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2) format('woff2');
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
+  @font-face{
+    font-family:'Red Hat Display';
+    font-style:normal;
+    font-weight:500 800;
+    font-display:swap;
+    src:url(https://fonts.gstatic.com/s/redhatdisplay/v21/8vIQ7wUr0m80wwYf0QCXZzYzUoTg_T6hR4jNCA.woff2) format('woff2');
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
+  /* Respaldos con size-adjust medido con fontTools sobre el texto real de
+     esta página (suma de avances de hmtx, no OS/2.xAvgCharWidth, que miente).
+     Una cara por peso: con una sola, los títulos en 800 caen en Arial normal
+     con negrita sintética, mucho más angosta, y eso dispara el CLS al swap. */
+  @font-face{font-family:'ML Fallback';font-style:normal;font-weight:400;src:local('Arial');size-adjust:106.45%;ascent-override:91.01%;descent-override:22.66%;line-gap-override:0%;}
+  @font-face{font-family:'ML Fallback';font-style:normal;font-weight:500 700;src:local('Arial Bold');size-adjust:101.90%;ascent-override:95.07%;descent-override:23.67%;line-gap-override:0%;}
+  @font-face{font-family:'ML Display Fallback';font-style:normal;font-weight:500 600;src:local('Arial');size-adjust:99.49%;ascent-override:102.32%;descent-override:30.66%;line-gap-override:0%;}
+  @font-face{font-family:'ML Display Fallback';font-style:normal;font-weight:700 800;src:local('Arial Bold');size-adjust:97.91%;ascent-override:103.98%;descent-override:31.15%;line-gap-override:0%;}
+
+  /* ====================== TOKENS ======================
+     Tomados del CSS en vivo de manticore-labs.com. */
+  #manticore-b1{
+    --bg:#111317;            /* fondo del sitio */
+    --surface:#16171B;       /* tarjetas */
+    --surface-2:#26282C;     /* filas y chips */
+    --line:rgba(157,165,180,.14);
+    --ink:#FFFFFF;
+    --muted:#9DA5B4;         /* el color de texto más usado del sitio */
+    --dim:#7E8695;
+    --accent:#0C5AF5;        /* azul eléctrico: CTA, iconos, cifras */
+    --accent-soft:rgba(12,90,245,.16);
+    --signal:#2DF494;        /* verde neón: el punto de 8px antes de cada eyebrow */
+    --gold:#F4BE00;          /* solo para amarrar con el logo */
+    --r-lg:24px;
+    --r-md:12px;
+
+    position:relative;
+    /* Full-bleed: se escapa del contenedor con ancho máximo de GHL para que
+       el fondo oscuro llegue de borde a borde sin tocar los ajustes de sección. */
+    width:100vw;
+    margin-inline:calc(50% - 50vw);
+    background:var(--bg);
+    color:var(--muted);
+    font-family:'Inter','ML Fallback',Arial,sans-serif;
+    font-size:16px;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  #manticore-b1 *{box-sizing:border-box;}
+  #manticore-b1 h1,#manticore-b1 h2,#manticore-b1 h3,#manticore-b1 p,#manticore-b1 ul,#manticore-b1 li{margin:0;padding:0;}
+  #manticore-b1 ul{list-style:none;}
+  #manticore-b1 h1,#manticore-b1 h2,#manticore-b1 h3{
+    font-family:'Red Hat Display','ML Display Fallback',Arial,sans-serif;
+    color:var(--ink);
+    letter-spacing:-.02em;
+  }
+  #manticore-b1 .wrap{width:100%;max-width:1140px;margin:0 auto;padding:0 20px;position:relative;z-index:2;}
+
+  /* ====================== DESTELLOS ======================
+     Capa decorativa: líneas de 1px que caen por la sección. El elemento mide
+     el alto del contenedor y lleva el destello pintado como background de
+     170px; se anima solo transform y opacity (propiedades de compositor), así
+     que no hay recálculo de layout ni repintado en cada frame. */
+  #manticore-b1 .sparks{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
+  #manticore-b1 .sparks i{
+    position:absolute;top:0;left:var(--x);width:1px;height:100%;
+    background-image:linear-gradient(to bottom,
+      rgba(12,90,245,0) 0%,
+      rgba(12,90,245,.55) 45%,
+      rgba(12,90,245,.95) 78%,
+      rgba(45,244,148,.95) 96%,
+      rgba(45,244,148,0) 100%);
+    background-size:1px 170px;
+    background-repeat:no-repeat;
+    transform:translate3d(0,-170px,0);
+    opacity:0;
+    animation:ml-spark var(--d,11s) linear var(--t,0s) infinite;
+  }
+  /* Punta luminosa del destello: radial puro, sin filter:blur(). */
+  #manticore-b1 .sparks i::after{
+    content:"";position:absolute;top:140px;left:-19px;width:39px;height:39px;border-radius:50%;
+    background:radial-gradient(circle,rgba(45,244,148,.38) 0%,rgba(12,90,245,.18) 42%,rgba(12,90,245,0) 72%);
+  }
+  @keyframes ml-spark{
+    0%{transform:translate3d(0,-170px,0);opacity:0;}
+    7%{opacity:1;}
+    93%{opacity:1;}
+    100%{transform:translate3d(0,100%,0);opacity:0;}
+  }
+  /* Retícula vertical tenue, desvanecida arriba y abajo. */
+  #manticore-b1 .grid-lines{
+    position:absolute;inset:0;pointer-events:none;z-index:0;
+    background-image:repeating-linear-gradient(to right,rgba(157,165,180,.055) 0 1px,transparent 1px 92px);
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 82%,transparent 100%);
+    mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 82%,transparent 100%);
+  }
+
+  /* ====================== NAV ====================== */
+  #manticore-b1 .nav{position:relative;z-index:3;border-bottom:1px solid var(--line);}
+  #manticore-b1 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;padding-bottom:18px;}
+  #manticore-b1 .logo{display:block;width:150px;height:39px;}
+  #manticore-b1 .logo img{display:block;width:150px;height:39px;}
+
+  /* ====================== BOTONES ====================== */
+  #manticore-b1 .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    font-family:'Inter','ML Fallback',Arial,sans-serif;
+    font-size:15px;font-weight:600;line-height:1;letter-spacing:-.01em;
+    text-decoration:none;border-radius:var(--r-md);
+    padding:15px 24px;min-height:48px;
+    transition:background-color .18s ease,transform .18s ease,box-shadow .18s ease;
+  }
+  #manticore-b1 .btn-primary{background:var(--accent);color:#fff;box-shadow:0 0 0 1px rgba(12,90,245,.9),0 10px 30px -12px rgba(12,90,245,.9);}
+  #manticore-b1 .btn-primary:hover{background:#0a4ad1;transform:translateY(-1px);}
+  #manticore-b1 .btn-ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);padding:11px 18px;min-height:42px;font-size:14px;}
+  #manticore-b1 .btn-ghost:hover{background:var(--surface-2);}
+  #manticore-b1 .btn svg{width:16px;height:16px;flex:none;}
+
+  /* ====================== EYEBROW ======================
+     El punto verde de 8px antes del rótulo es el elemento firma del sitio. */
+  #manticore-b1 .eyebrow{
+    display:inline-flex;align-items:flex-start;gap:10px;
+    font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);
+  }
+  #manticore-b1 .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--signal);flex:none;margin-top:.42em;}
+
+  /* ====================== HERO ====================== */
+  #manticore-b1 .hero{position:relative;overflow:hidden;padding:56px 0 64px;}
+  #manticore-b1 .hero::before{
+    content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(58% 48% at 50% 0%,rgba(12,90,245,.30) 0%,rgba(12,90,245,.12) 38%,rgba(12,90,245,0) 70%),
+      radial-gradient(42% 40% at 88% 78%,rgba(45,244,148,.12) 0%,rgba(45,244,148,.04) 40%,rgba(45,244,148,0) 72%);
+  }
+  #manticore-b1 .hero-in{max-width:100%;text-align:center;}
+  #manticore-b1 .hero h1{
+    margin:18px 0 0;
+    font-size:clamp(2rem,7.4vw,3.4rem);
+    font-weight:800;
+    line-height:1.06;
+    letter-spacing:-.035em;
+    max-width:18em;   /* en em: el ancho es el mismo con la webfont y con el respaldo */
+    margin-inline:auto;
+    text-wrap:balance;
+  }
+  #manticore-b1 .hero h1 .acc{color:var(--accent);}
+  #manticore-b1 .hero .lede{margin:20px auto 0;font-size:clamp(1rem,3.4vw,1.1rem);line-height:1.65;max-width:34em;text-wrap:pretty;}
+  #manticore-b1 .hero .cta-row{margin-top:30px;display:flex;flex-direction:column;align-items:center;gap:14px;}
+  #manticore-b1 .hero .cta-note{font-size:13.5px;line-height:1.5;color:var(--dim);max-width:26em;margin-inline:auto;}
+
+  /* Cifras */
+  /* Barra de cifras con estética de panel de instrumentos: marco de enfoque
+     con esquinas en L, rótulo técnico por cifra, números en degradado, línea
+     de luz en el borde superior y un haz lento que barre el panel.
+     El rótulo usa la monoespaciada del sistema: no se descarga, así que no
+     hay swap ni salto de layout. */
+  #manticore-b1 .stats-frame{position:relative;margin-top:48px;padding:7px;}
+  #manticore-b1 .stats-frame::before,#manticore-b1 .stats-frame::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      linear-gradient(var(--accent),var(--accent)) 0 0/18px 2px no-repeat,
+      linear-gradient(var(--accent),var(--accent)) 0 0/2px 18px no-repeat,
+      linear-gradient(var(--accent),var(--accent)) 100% 100%/18px 2px no-repeat,
+      linear-gradient(var(--accent),var(--accent)) 100% 100%/2px 18px no-repeat;
+  }
+  #manticore-b1 .stats-frame::after{transform:scaleX(-1);}   /* las otras dos esquinas, en espejo */
+  #manticore-b1 .stats{
+    position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(3,1fr);
+    border:1px solid rgba(12,90,245,.28);border-radius:var(--r-md);
+    background:
+      linear-gradient(180deg,rgba(12,90,245,.07) 0%,rgba(12,90,245,0) 55%),
+      repeating-linear-gradient(0deg,rgba(157,165,180,.035) 0 1px,transparent 1px 4px),
+      var(--surface);
+  }
+  /* Línea de luz en el borde superior */
+  #manticore-b1 .stats::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:1px;z-index:2;
+    background:linear-gradient(90deg,transparent 0%,rgba(12,90,245,.9) 30%,rgba(45,244,148,.85) 62%,transparent 100%);
+  }
+  /* Haz que barre el panel: solo transform, compositor puro */
+  #manticore-b1 .stats::after{
+    content:"";position:absolute;top:0;bottom:0;left:0;width:38%;z-index:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(12,90,245,0) 0%,rgba(12,90,245,.10) 45%,rgba(45,244,148,.08) 55%,rgba(12,90,245,0) 100%);
+    transform:translate3d(-110%,0,0);
+    animation:ml-sweep 7.5s cubic-bezier(.45,0,.25,1) 1.2s infinite;
+  }
+  @keyframes ml-sweep{0%{transform:translate3d(-110%,0,0);}55%,100%{transform:translate3d(290%,0,0);}}
+  #manticore-b1 .stat{position:relative;z-index:1;padding:20px 14px 22px;text-align:center;}
+  /* Divisores verticales entre las tres columnas */
+  #manticore-b1 .stat + .stat{box-shadow:inset 1px 0 0 var(--line);}
+  #manticore-b1 .stat .k{
+    display:inline-flex;align-items:center;gap:7px;margin-bottom:12px;
+    font-family:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+    font-size:10.5px;line-height:1;letter-spacing:.14em;text-transform:uppercase;color:#4D8BFF /* --accent da 3,2:1 sobre la tarjeta; este da 5,5:1 */;font-weight:700;
+  }
+  #manticore-b1 .stat .k::before{content:"";width:5px;height:5px;border-radius:1px;background:var(--signal);flex:none;}
+  #manticore-b1 .stat b{
+    display:block;font-family:'Red Hat Display','ML Display Fallback',Arial,sans-serif;
+    font-size:2.2rem;font-weight:800;line-height:1;letter-spacing:-.03em;
+    color:#fff;background:linear-gradient(180deg,#FFFFFF 35%,#9DBBFF 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  #manticore-b1 .stat .d{display:block;margin-top:9px;font-size:13px;line-height:1.45;color:var(--muted);text-wrap:balance;}
+
+  /* ====================== CABECERA DEL CALENDARIO ====================== */
+  #manticore-b1 .agenda{position:relative;overflow:hidden;border-top:1px solid var(--line);padding:56px 0 36px;}
+  #manticore-b1 .agenda::before{
+    content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(60% 60% at 50% 100%,rgba(12,90,245,.22) 0%,rgba(12,90,245,.07) 42%,rgba(12,90,245,0) 72%);
+  }
+  #manticore-b1 .agenda-head{max-width:640px;margin:0 auto;text-align:center;}
+  #manticore-b1 .agenda h2{margin:16px 0 0;font-size:clamp(1.7rem,5.6vw,2.6rem);font-weight:800;line-height:1.1;text-wrap:balance;}
+  #manticore-b1 .agenda p{margin-top:16px;font-size:16px;line-height:1.7;text-wrap:pretty;}
+  #manticore-b1 .steps{margin:34px auto 0;display:grid;gap:12px;max-width:900px;}
+  #manticore-b1 .step{display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:20px 18px;}
+  #manticore-b1 .step .n{
+    flex:none;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);
+    font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;
+    font-family:'Red Hat Display','ML Display Fallback',Arial,sans-serif;
+  }
+  #manticore-b1 .step h3{font-size:15px;font-weight:700;line-height:1.3;letter-spacing:-.01em;text-wrap:balance;}
+  #manticore-b1 .step p{margin-top:5px;font-size:13.5px;line-height:1.55;color:var(--dim);}
+
+  /* ====================== REVELADO ======================
+     100% CSS con animation-fill-mode:both. Nunca IntersectionObserver: en
+     el builder de GHL el script del bloque no corre de forma fiable y el
+     contenido se queda invisible en producción. */
+  @keyframes ml-up{from{opacity:0;transform:translate3d(0,14px,0);}to{opacity:1;transform:none;}}
+  #manticore-b1 .reveal{animation:ml-up .55s cubic-bezier(.22,.7,.3,1) both;}
+  #manticore-b1 .d1{animation-delay:.06s;}
+  #manticore-b1 .d2{animation-delay:.12s;}
+  #manticore-b1 .d3{animation-delay:.18s;}
+
+  /* ====================== RESPONSIVE ====================== */
+  @media (max-width:759px){
+    /* Menos destellos en móvil: menos trabajo de compositor en el equipo más lento. */
+    #manticore-b1 .sparks i:nth-child(n+3){display:none;}
+  }
+  @media (max-width:599px){
+    #manticore-b1 .stat{padding:18px 8px 20px;}
+    #manticore-b1 .stat .k{font-size:9px;letter-spacing:.08em;gap:5px;margin-bottom:10px;}
+    #manticore-b1 .stat .k::before{width:4px;height:4px;}
+    #manticore-b1 .stat b{font-size:1.9rem;}
+    #manticore-b1 .stat .d{font-size:12px;margin-top:8px;}
+  }
+  @media (min-width:600px){
+    #manticore-b1 .steps{grid-template-columns:repeat(3,1fr);}
+  }
+  @media (min-width:768px){
+    #manticore-b1 .wrap{padding:0 32px;}
+    #manticore-b1 .hero{padding:84px 0 92px;}
+    #manticore-b1 .logo,#manticore-b1 .logo img{width:170px;height:44px;}
+    #manticore-b1 .agenda{padding:88px 0 44px;}
+    #manticore-b1 .stat{padding:28px 22px 30px;}
+    #manticore-b1 .stat b{font-size:2.9rem;}
+  }
+  @media (min-width:1024px){
+    #manticore-b1 .hero{padding:104px 0 104px;}
+    #manticore-b1 .hero .lede{font-size:1.15rem;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    #manticore-b1 .sparks{display:none;}
+    #manticore-b1 .stats::after{animation:none;opacity:0;}
+    #manticore-b1 .reveal{animation:none;}
+    #manticore-b1 .btn{transition:none;}
+  }
+</style>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#calendar-GGLDF6atlF" onclick="if(!document.getElementById('calendar-GGLDF6atlF')){var c=document.querySelector('.c-calendar');if(c){event.preventDefault();c.scrollIntoView();}}" aria-label="Manticore Labs">
+      <img src="data:image/webp;base64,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" alt="Manticore Labs" width="170" height="44" decoding="async">
+    </a>
+    <a class="btn btn-ghost" href="#calendar-GGLDF6atlF" onclick="if(!document.getElementById('calendar-GGLDF6atlF')){var c=document.querySelector('.c-calendar');if(c){event.preventDefault();c.scrollIntoView();}}">Agendar auditoría</a>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="grid-lines" aria-hidden="true"></div>
+  <div class="sparks" aria-hidden="true">
+    <i style="--x:14%;--d:10s;--t:-1s"></i>
+    <i style="--x:63%;--d:13s;--t:-6s"></i>
+    <i style="--x:38%;--d:16s;--t:-11s"></i>
+    <i style="--x:87%;--d:12s;--t:-3.5s"></i>
+  </div>
+  <div class="wrap">
+    <div class="hero-in">
+      <span class="eyebrow">Auditoría técnica · sin costo</span>
+      <!-- Sin animación de entrada a propósito: este H1 es el elemento LCP. -->
+      <h1>Tu empresa no es genérica.<br>Tu software <span class="acc">tampoco</span> debería serlo.</h1>
+      <p class="lede reveal d1">Construimos el software con el que opera su empresa: plataformas web, APIs y apps de campo que funcionan incluso sin señal. Por módulos, empezando por el cuello de botella que hoy le cuesta horas y dinero.</p>
+      <div class="cta-row reveal d2">
+        <a class="btn btn-primary" href="#calendar-GGLDF6atlF" onclick="if(!document.getElementById('calendar-GGLDF6atlF')){var c=document.querySelector('.c-calendar');if(c){event.preventDefault();c.scrollIntoView();}}">
+          Agendar auditoría técnica
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <span class="cta-note">30 minutos con el arquitecto de soluciones. Sin presentación de 40 diapositivas.</span>
+      </div>
+    </div>
+
+    <div class="stats-frame reveal d3">
+      <div class="stats">
+        <div class="stat"><span class="k">Trayectoria</span><b>8</b><span class="d">años construyendo software a medida</span></div>
+        <div class="stat"><span class="k">Entregas</span><b>20</b><span class="d">proyectos entregados y operando</span></div>
+        <div class="stat"><span class="k">Industrias</span><b>7</b><span class="d">sectores, de farma a manufactura</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CABECERA DEL CALENDARIO ============
+     Acá termina el bloque 1. Debajo va el elemento CALENDARIO nativo de GHL,
+     en una sección con fondo #111317. -->
+<section class="agenda">
+  <div class="sparks" aria-hidden="true">
+    <i style="--x:22%;--d:12s;--t:-2s"></i>
+    <i style="--x:78%;--d:15s;--t:-8s"></i>
+    <i style="--x:52%;--d:18s;--t:-13s"></i>
+  </div>
+  <div class="wrap">
+    <div class="agenda-head">
+      <span class="eyebrow">El primer paso</span>
+      <h2>Agende su auditoría técnica</h2>
+      <p>Treinta minutos, sin costo y sin presentación comercial. Se sale de esa llamada con tres cosas claras: qué le duele hoy, qué lo está causando y qué conviene resolver primero.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="n">01</span>
+        <div>
+          <h3>Elija un horario</h3>
+          <p>Abajo, en el calendario. Treinta minutos, por videollamada.</p>
+        </div>
+      </div>
+      <div class="step">
+        <span class="n">02</span>
+        <div>
+          <h3>Hable con el arquitecto</h3>
+          <p>No con un comercial. Revisamos su operación, su stack y qué se está rompiendo.</p>
+        </div>
+      </div>
+      <div class="step">
+        <span class="n">03</span>
+        <div>
+          <h3>Reciba el diagnóstico</h3>
+          <p>Por escrito, dentro de las 24 horas hábiles siguientes, con el siguiente paso propuesto.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Calendario: visible siempre, el iframe arranca sin src (data-src) y lo
+     enciende tracking-landing.html con la primera interacción o con el
+     ancla. PageSpeed no interactúa, así que no paga el widget. En ese mismo
+     momento tracking-landing.html carga form_embed.js de GHL, que le pasa al
+     widget los parámetros de la URL (utm_*) para la atribución.
+     Calendario "REUNIÓN MANTICORE" (iTaDofLqESC5lhmL1qdM, el embed que pasó
+     Simón el 2026-11-12), redirige a https://manticorelabs.site/thanks-pag.
+     El id del iframe es el que trae el embed de GHL: form_embed.js lo usa. -->
+<div id="calendar-GGLDF6atlF" class="ml-cal">
+<style>
+  #manticore-b1 .ml-cal{background:#111317;padding:0 12px 64px;}
+  #manticore-b1 .ml-cal #agendar-calendario{display:block;height:0;}
+  #manticore-b1 .ml-cal .cal-box{position:relative;max-width:1000px;margin:0 auto;border-radius:var(--r-lg);overflow:hidden;background:#1B1E25 /* = fondo del widget en GHL */;box-shadow:inset 0 0 0 1px var(--line);}
+  #manticore-b1 .ml-cal .cal-wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:120px;gap:14px;color:var(--muted);font:400 15px/1.5 'Inter','ML Fallback',Arial,sans-serif;text-align:center;}
+  #manticore-b1 .ml-cal .cal-wait i{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:ml-spin .9s linear infinite;}
+  @keyframes ml-spin{to{transform:rotate(360deg);}}
+  #manticore-b1 .ml-cal iframe{position:relative;display:block;width:100%;border:0;background:transparent;height:930px;}
+  @media (min-width:768px){#manticore-b1 .ml-cal{padding:0 32px 88px;}#manticore-b1 .ml-cal iframe{height:780px;}}
+  @media (prefers-reduced-motion:reduce){#manticore-b1 .ml-cal .cal-wait i{animation:none;}}
+</style>
+<span id="agendar-calendario"></span>
+<div class="cal-box">
+  <div class="cal-wait" aria-hidden="true"><i></i>Cargando horarios disponibles…</div>
+  <iframe id="iTaDofLqESC5lhmL1qdM_1794490976639" src="https://api.leadconnectorhq.com/widget/bookings/reunin-manticoreeelz5745" allow="payment" title="Agende su auditoría técnica con Manticore Labs" onload="this.previousElementSibling.remove()"></iframe>
+</div>
+</div>
+
+</div>
+<div id="manticore-b2">
+
+<style>
+  html{scroll-behavior:smooth;}
+  #calendar-GGLDF6atlF,.c-calendar{scroll-margin-top:28px;}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+
+  /* ====================== FUENTES (ver nota en el bloque 1) ====================== */
+  @font-face{
+    font-family:'Inter';
+    font-style:normal;
+    font-weight:400 700;
+    font-display:swap;
+    src:url(https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2) format('woff2');
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
+  @font-face{
+    font-family:'Red Hat Display';
+    font-style:normal;
+    font-weight:500 800;
+    font-display:swap;
+    src:url(https://fonts.gstatic.com/s/redhatdisplay/v21/8vIQ7wUr0m80wwYf0QCXZzYzUoTg_T6hR4jNCA.woff2) format('woff2');
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
+  @font-face{font-family:'ML Fallback';font-style:normal;font-weight:400;src:local('Arial');size-adjust:106.43%;ascent-override:91.03%;descent-override:22.66%;line-gap-override:0%;}
+  @font-face{font-family:'ML Fallback';font-style:normal;font-weight:500 700;src:local('Arial Bold');size-adjust:101.89%;ascent-override:95.08%;descent-override:23.67%;line-gap-override:0%;}
+  @font-face{font-family:'ML Display Fallback';font-style:normal;font-weight:500 600;src:local('Arial');size-adjust:99.25%;ascent-override:102.57%;descent-override:30.73%;line-gap-override:0%;}
+  @font-face{font-family:'ML Display Fallback';font-style:normal;font-weight:700 800;src:local('Arial Bold');size-adjust:97.66%;ascent-override:104.24%;descent-override:31.23%;line-gap-override:0%;}
+
+  /* ====================== TOKENS ====================== */
+  #manticore-b2{
+    --bg:#111317;
+    --surface:#16171B;
+    --surface-2:#26282C;
+    --line:rgba(157,165,180,.14);
+    --ink:#FFFFFF;
+    --muted:#9DA5B4;
+    --dim:#7E8695;
+    --accent:#0C5AF5;
+    --accent-soft:rgba(12,90,245,.16);
+    --signal:#2DF494;
+    --gold:#F4BE00;
+    --r-lg:24px;
+    --r-md:12px;
+
+    position:relative;
+    width:100vw;
+    margin-inline:calc(50% - 50vw);
+    background:var(--bg);
+    color:var(--muted);
+    font-family:'Inter','ML Fallback',Arial,sans-serif;
+    font-size:16px;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  #manticore-b2 *{box-sizing:border-box;}
+  #manticore-b2 h2,#manticore-b2 h3,#manticore-b2 h4,#manticore-b2 p,#manticore-b2 ul,#manticore-b2 li{margin:0;padding:0;}
+  #manticore-b2 ul{list-style:none;}
+  #manticore-b2 h2,#manticore-b2 h3,#manticore-b2 h4{
+    font-family:'Red Hat Display','ML Display Fallback',Arial,sans-serif;
+    color:var(--ink);letter-spacing:-.02em;
+  }
+  #manticore-b2 .wrap{width:100%;max-width:1140px;margin:0 auto;padding:0 20px;position:relative;z-index:2;}
+  #manticore-b2 section{position:relative;overflow:hidden;padding:64px 0;}
+  #manticore-b2 section + section{border-top:1px solid var(--line);}
+
+  /* ====================== DESTELLOS (ver nota en el bloque 1) ====================== */
+  #manticore-b2 .sparks{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
+  #manticore-b2 .sparks i{
+    position:absolute;top:0;left:var(--x);width:1px;height:100%;
+    background-image:linear-gradient(to bottom,
+      rgba(12,90,245,0) 0%,
+      rgba(12,90,245,.55) 45%,
+      rgba(12,90,245,.95) 78%,
+      rgba(45,244,148,.95) 96%,
+      rgba(45,244,148,0) 100%);
+    background-size:1px 170px;
+    background-repeat:no-repeat;
+    transform:translate3d(0,-170px,0);
+    opacity:0;
+    animation:ml2-spark var(--d,12s) linear var(--t,0s) infinite;
+  }
+  #manticore-b2 .sparks i::after{
+    content:"";position:absolute;top:140px;left:-19px;width:39px;height:39px;border-radius:50%;
+    background:radial-gradient(circle,rgba(45,244,148,.38) 0%,rgba(12,90,245,.18) 42%,rgba(12,90,245,0) 72%);
+  }
+  @keyframes ml2-spark{
+    0%{transform:translate3d(0,-170px,0);opacity:0;}
+    7%{opacity:1;}
+    93%{opacity:1;}
+    100%{transform:translate3d(0,100%,0);opacity:0;}
+  }
+  #manticore-b2 .grid-lines{
+    position:absolute;inset:0;pointer-events:none;z-index:0;
+    background-image:repeating-linear-gradient(to right,rgba(157,165,180,.055) 0 1px,transparent 1px 92px);
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 82%,transparent 100%);
+    mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 82%,transparent 100%);
+  }
+
+  /* ====================== PIEZAS COMUNES ====================== */
+  #manticore-b2 .eyebrow{
+    display:inline-flex;align-items:flex-start;gap:10px;
+    font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);
+  }
+  #manticore-b2 .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--signal);flex:none;margin-top:.42em;}
+
+  /* Todos los encabezados de sección van centrados, junto con su eyebrow,
+     su bajada y el CTA que los cierra, para que todo comparta el mismo eje. */
+  #manticore-b2 .section-head{max-width:40em;margin-left:auto;margin-right:auto;text-align:center;}
+  #manticore-b2 .section-head h2{margin-top:16px;font-size:clamp(1.7rem,5.6vw,2.5rem);font-weight:800;line-height:1.12;text-wrap:balance;}
+  #manticore-b2 .section-head p{margin:16px auto 0;font-size:16px;line-height:1.7;max-width:36em;text-wrap:pretty;}
+
+  #manticore-b2 .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    font-family:'Inter','ML Fallback',Arial,sans-serif;
+    font-size:15px;font-weight:600;line-height:1;letter-spacing:-.01em;
+    text-decoration:none;border-radius:var(--r-md);padding:15px 24px;min-height:48px;
+    transition:background-color .18s ease,transform .18s ease;
+  }
+  #manticore-b2 .btn-primary{background:var(--accent);color:#fff;box-shadow:0 0 0 1px rgba(12,90,245,.9),0 10px 30px -12px rgba(12,90,245,.9);}
+  #manticore-b2 .btn-primary:hover{background:#0a4ad1;transform:translateY(-1px);}
+  #manticore-b2 .btn svg{width:16px;height:16px;flex:none;}
+  #manticore-b2 .section-cta{margin-top:40px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;}
+  #manticore-b2 .section-cta.center{align-items:center;text-align:center;}
+  #manticore-b2 .section-cta small{font-size:13.5px;line-height:1.5;color:var(--dim);}
+
+  /* ====================== CASOS DE ÉXITO ====================== */
+  #manticore-b2 .cases{margin-top:44px;display:grid;gap:16px;}
+  #manticore-b2 .case{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  #manticore-b2 .case-bar{
+    display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 20px;border-bottom:1px solid var(--line);
+    background:rgba(38,40,44,.5);
+  }
+  #manticore-b2 .case-bar .dot{width:7px;height:7px;border-radius:50%;background:var(--signal);flex:none;}
+  #manticore-b2 .case-bar span{font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+  #manticore-b2 .case-body{padding:24px 20px 26px;flex:1;display:flex;flex-direction:column;}
+  /* Placa blanca para los logos: dos de los tres son azul marino sobre
+     transparente y sobre #111317 no se leen. Antes que alterar la marca de un
+     cliente, se le pone fondo claro y el logo queda exacto. */
+  #manticore-b2 .case-logo{
+    background:#fff;border-radius:var(--r-md);padding:12px 20px;
+    display:inline-flex;align-items:center;justify-content:center;
+    margin:0 auto 18px;min-height:64px;
+  }
+  #manticore-b2 .case-logo img{display:block;}
+  #manticore-b2 .case h3{font-size:1.2rem;font-weight:700;line-height:1.25;text-align:center;max-width:24em;margin-inline:auto;text-wrap:balance;}
+  #manticore-b2 .case dl{margin:20px 0 0;display:grid;gap:16px;}
+  #manticore-b2 .case dt{
+    font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#4D8BFF; /* --accent aclarado: 5,5:1 sobre la tarjeta (el azul de marca da 3,2:1) */
+    margin-bottom:5px;
+  }
+  #manticore-b2 .case dd{margin:0;font-size:14.5px;line-height:1.6;}
+  /* Franja del reconocimiento: el único lugar donde el amarillo de marca
+     aparece sólido, porque es el único dato premiado del portafolio. */
+  #manticore-b2 .award{
+    margin-top:20px;display:flex;align-items:center;justify-content:center;gap:11px;
+    background:rgba(244,190,0,.09);border:1px solid rgba(244,190,0,.3);border-radius:var(--r-md);
+    padding:13px 16px;text-align:left;
+  }
+  #manticore-b2 .award svg{width:20px;height:20px;flex:none;color:var(--gold);}
+  #manticore-b2 .award b{display:block;font-size:13.5px;font-weight:700;line-height:1.35;color:var(--ink);}
+  #manticore-b2 .award span{display:block;font-size:12.5px;line-height:1.4;color:var(--muted);} /* --dim da 4,1:1 sobre la franja amarilla */
+
+  /* ---------- Evidencia fotográfica del reconocimiento ---------- */
+  #manticore-b2 .proof{margin-top:32px;}
+  #manticore-b2 .proof-grid{margin-top:20px;display:grid;gap:14px;}
+  #manticore-b2 figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;}
+  #manticore-b2 figure img{
+    display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;
+    background:var(--surface-2);
+  }
+  #manticore-b2 figcaption{padding:14px 18px 16px;font-size:13px;line-height:1.55;color:var(--dim);text-align:center;text-wrap:pretty;}
+  #manticore-b2 .sectors{margin-top:28px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;}
+  #manticore-b2 .sectors b{font-size:13px;font-weight:600;color:var(--dim);margin-right:4px;}
+  #manticore-b2 .chip{
+    font-size:12.5px;line-height:1;padding:9px 13px;border-radius:999px;
+    background:var(--surface-2);color:var(--muted);border:1px solid var(--line);
+  }
+  #manticore-b2 .note{margin:22px auto 0;font-size:13px;line-height:1.6;color:var(--dim);max-width:46em;text-align:center;}
+
+  /* ====================== SERVICIOS ====================== */
+  #manticore-b2 .services{margin-top:44px;display:grid;gap:14px;}
+  #manticore-b2 .svc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px 22px;text-align:center;display:flex;flex-direction:column;}
+  #manticore-b2 .svc .ico{
+    width:42px;height:42px;border-radius:var(--r-md);background:var(--accent-soft);
+    display:flex;align-items:center;justify-content:center;color:var(--accent);margin:0 auto 16px;
+  }
+  #manticore-b2 .svc .ico svg{width:21px;height:21px;}
+  #manticore-b2 .svc h3{font-size:1.02rem;font-weight:700;line-height:1.3;text-wrap:balance;}
+  #manticore-b2 .svc p{margin-top:9px;font-size:14.5px;line-height:1.6;text-wrap:pretty;}
+  #manticore-b2 .svc p:not(.for){flex:1;}
+  #manticore-b2 .svc .for{
+    margin-top:14px;padding-top:13px;border-top:1px solid var(--line);
+    font-size:13px;line-height:1.55;color:var(--dim);
+  }
+  #manticore-b2 .svc .for b{color:var(--muted);font-weight:600;}
+
+  /* ====================== METODOLOGÍA ====================== */
+  #manticore-b2 .flow{margin-top:44px;display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;}
+  #manticore-b2 .flow-step{background:var(--bg);padding:22px 20px;text-align:center;}
+  #manticore-b2 .flow-step .n{
+    display:inline-flex;align-items:center;justify-content:center;
+    font-family:'Red Hat Display','ML Display Fallback',Arial,sans-serif;
+    font-size:12.5px;font-weight:800;color:#5B93FF; /* --accent da 2,9:1 sobre su propio fondo; este da 5,3:1 */
+    width:30px;height:30px;border-radius:9px;background:var(--accent-soft);margin-bottom:14px;
+  }
+  #manticore-b2 .flow-step h3{font-size:1rem;font-weight:700;line-height:1.3;}
+  #manticore-b2 .flow-step p{margin-top:7px;font-size:13.5px;line-height:1.55;text-wrap:pretty;}
+
+  #manticore-b2 .assurance{margin-top:16px;display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;}
+  #manticore-b2 .assurance li{background:var(--surface);padding:17px 20px;display:block;text-align:center;text-wrap:balance;font-size:14.5px;line-height:1.55;color:var(--ink);}
+  #manticore-b2 .assurance li svg{width:18px;height:18px;color:var(--signal);display:inline-block;vertical-align:-3px;margin-right:8px;}
+
+  /* ====================== FAQ ====================== */
+  #manticore-b2 .faq-list{margin:40px auto 0;max-width:820px;border-top:1px solid var(--line);}
+  #manticore-b2 .faq-item{border-bottom:1px solid var(--line);}
+  #manticore-b2 .faq-q{
+    list-style:none;cursor:pointer;position:relative;display:block;text-align:center;text-wrap:balance;
+    padding:20px 38px;font-family:'Red Hat Display','ML Display Fallback',Arial,sans-serif;
+    font-size:1.02rem;font-weight:700;line-height:1.4;color:var(--ink);letter-spacing:-.01em;
+  }
+  #manticore-b2 .faq-q::-webkit-details-marker{display:none;}
+  #manticore-b2 .faq-q svg{position:absolute;right:2px;top:22px;width:19px;height:19px;color:var(--accent);transition:transform .2s ease;}
+  #manticore-b2 .faq-item[open] .faq-q svg{transform:rotate(180deg);}
+  #manticore-b2 .faq-a{padding:0 2px 22px;font-size:15px;line-height:1.7;max-width:62em;text-align:center;text-wrap:pretty;}
+
+  /* ====================== CTA FINAL ====================== */
+  #manticore-b2 .final{padding:0;border-top:1px solid var(--line);}
+  #manticore-b2 .final-in{
+    position:relative;overflow:hidden;text-align:center;
+    padding:68px 24px 72px;
+  }
+  #manticore-b2 .final-in::before{
+    content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(62% 72% at 50% 0%,rgba(12,90,245,.30) 0%,rgba(12,90,245,.10) 42%,rgba(12,90,245,0) 72%),
+      radial-gradient(50% 60% at 50% 100%,rgba(45,244,148,.10) 0%,rgba(45,244,148,0) 68%);
+  }
+  #manticore-b2 .final h2{margin-top:16px;font-size:clamp(1.8rem,6vw,2.8rem);font-weight:800;line-height:1.08;max-width:16em;margin-left:auto;margin-right:auto;text-wrap:balance;}
+  #manticore-b2 .final p{margin:18px auto 0;font-size:16.5px;line-height:1.65;max-width:34em;text-wrap:pretty;}
+  #manticore-b2 .final .btn{margin-top:30px;}
+
+  /* ====================== FOOTER ====================== */
+  #manticore-b2 .foot{border-top:1px solid var(--line);padding:26px 0;}
+  #manticore-b2 .foot p{text-align:center;font-size:13px;line-height:1.6;color:var(--dim);}
+
+  /* ====================== REVELADO ====================== */
+  @keyframes ml2-up{from{opacity:0;transform:translate3d(0,14px,0);}to{opacity:1;transform:none;}}
+  #manticore-b2 .reveal{animation:ml2-up .55s cubic-bezier(.22,.7,.3,1) both;}
+
+  /* ====================== RESPONSIVE ====================== */
+  @media (max-width:759px){
+    #manticore-b2 .sparks i:nth-child(n+3){display:none;}
+  }
+  @media (min-width:680px){
+    #manticore-b2 .services{grid-template-columns:repeat(2,1fr);}
+    #manticore-b2 .flow{grid-template-columns:repeat(2,1fr);}
+    #manticore-b2 .assurance{grid-template-columns:repeat(2,1fr);}
+    #manticore-b2 .case dl{grid-template-columns:repeat(2,1fr);gap:24px;}
+    #manticore-b2 .proof-grid{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (min-width:768px){
+    #manticore-b2 .wrap{padding:0 32px;}
+    #manticore-b2 section{padding:88px 0;}
+    #manticore-b2 .case-body{padding:28px 28px 30px;}
+    #manticore-b2 .case-bar{padding:14px 28px;}
+    #manticore-b2 .svc{padding:28px 26px;}
+    #manticore-b2 .final-in{padding:96px 32px 100px;}
+  }
+  @media (min-width:1024px){
+    #manticore-b2 .services{grid-template-columns:repeat(3,1fr);}
+    #manticore-b2 .flow{grid-template-columns:repeat(3,1fr);}
+    #manticore-b2 .assurance{grid-template-columns:repeat(3,1fr);}
+    #manticore-b2 .section-cta{margin-top:48px;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    #manticore-b2 .sparks{display:none;}
+    #manticore-b2 .reveal{animation:none;}
+    #manticore-b2 .btn,#manticore-b2 .faq-q svg{transition:none;}
+  }
+</style>
+
+<!-- ============ CASOS DE ÉXITO ============
+     Textos tomados del documento "Casos de éxito Manticore" que entregó el
+     cliente: es la versión que Bagó, Mundo Venus y Plasticaucho autorizaron a
+     publicar, con nombre y logo. No se agregan cifras de impacto porque ese
+     documento no las trae.
+     Las imágenes salen de la galería de GHL y pasan por su CDN
+     (images.leadconnectorhq.com) para servirse en WebP al ancho de uso. -->
+<section id="ml-casos">
+  <div class="grid-lines" aria-hidden="true"></div>
+  <div class="sparks" aria-hidden="true">
+    <i style="--x:9%;--d:14s;--t:-2s"></i>
+    <i style="--x:71%;--d:11s;--t:-7s"></i>
+    <i style="--x:44%;--d:17s;--t:-12s"></i>
+  </div>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Casos de éxito</span>
+      <h2>Tres empresas que hoy operan con software que construimos</h2>
+      <p>Farmacéutica, distribución y manufactura. Con nombre, con logo y, en uno de los casos, con un premio de por medio.</p>
+    </div>
+
+    <div class="cases">
+
+      <article class="case reveal">
+        <div class="case-bar"><span class="dot"></span><span>Industria farmacéutica</span></div>
+        <div class="case-body">
+          <span class="case-logo">
+            <img src="https://images.leadconnectorhq.com/image/f_webp/q_85/r_260/u_https://assets.cdn.filesafe.space/Sf8lr4KCri6331pAFkmI/media/6ad7698dd13d88c0c823ed0d.png" alt="Laboratorios Bagó del Ecuador" width="97" height="34" loading="lazy" decoding="async">
+          </span>
+          <h3>Laboratorios Bagó del Ecuador</h3>
+          <dl>
+            <div>
+              <dt>El problema</dt>
+              <dd>La información vivía repartida entre distintos sistemas y áreas. Consolidar los datos, conciliarlos y planificar los procesos del negocio costaba mucho más de lo que debía.</dd>
+            </div>
+            <div>
+              <dt>La solución</dt>
+              <dd>Participamos como aliado tecnológico en el desarrollo de soluciones de software a medida para integrar esa información, ordenar la gestión de los procesos y mejorar la trazabilidad de los datos para la toma de decisiones.</dd>
+            </div>
+          </dl>
+          <div class="award">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/><path d="M9 20h6M12 15v5"/></svg>
+            <span>
+              <b>Best Tech Project 2024</b>
+              <span>Ekos Datta AI Business Summit, por el trabajo conjunto con Bagó</span>
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <article class="case reveal">
+        <div class="case-bar"><span class="dot"></span><span>Distribución y gestión comercial</span></div>
+        <div class="case-body">
+          <span class="case-logo">
+            <img src="https://images.leadconnectorhq.com/image/f_webp/q_85/r_120/u_https://assets.cdn.filesafe.space/Sf8lr4KCri6331pAFkmI/media/6ad7698dc5c884efe3e03f58.png" alt="Mundo Venus" width="40" height="40" loading="lazy" decoding="async">
+          </span>
+          <h3>Mundo Venus</h3>
+          <dl>
+            <div>
+              <dt>El problema</dt>
+              <dd>La actividad comercial en campo necesitaba una forma de registrar visitas, pedidos y cobranzas, incluso en los lugares donde la conectividad es limitada.</dd>
+            </div>
+            <div>
+              <dt>La solución</dt>
+              <dd>Desarrollamos una aplicación adaptada a su operación comercial: gestiona visitas, consulta información, registra pedidos y permite hacer cobranzas aunque no haya conexión permanente a internet.</dd>
+            </div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="case reveal">
+        <div class="case-bar"><span class="dot"></span><span>Manufactura y planificación de producción</span></div>
+        <div class="case-body">
+          <span class="case-logo">
+            <img src="https://images.leadconnectorhq.com/image/f_webp/q_85/r_450/u_https://assets.cdn.filesafe.space/Sf8lr4KCri6331pAFkmI/media/6ad7698d3cacdd9117ea60bd.png" alt="Plasticaucho Industrial" width="158" height="32" loading="lazy" decoding="async">
+          </span>
+          <h3>Plasticaucho Industrial</h3>
+          <dl>
+            <div>
+              <dt>El problema</dt>
+              <dd>Programar la producción obligaba a coordinar máquinas, moldes, materiales y turnos, con muchas condiciones y restricciones operativas en juego al mismo tiempo.</dd>
+            </div>
+            <div>
+              <dt>La solución</dt>
+              <dd>Trabajamos en una herramienta de software a medida que apoya la planificación de la producción y organiza la programación según la disponibilidad de recursos y las condiciones de cada turno.</dd>
+            </div>
+          </dl>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Evidencia del reconocimiento. Las dos fotos van en lazy: están bien
+         abajo del fold y no deben competir con el calendario por el ancho de
+         banda. El srcset deja que el navegador elija el ancho que necesita. -->
+    <div class="proof reveal">
+      <div class="section-head" style="max-width:34em;">
+        <span class="eyebrow">Evidencia</span>
+      </div>
+      <div class="proof-grid">
+        <figure>
+          <img src="https://images.leadconnectorhq.com/image/f_webp/q_85/r_640/u_https://assets.cdn.filesafe.space/Sf8lr4KCri6331pAFkmI/media/6ad7698d4323313f81aaff7a.jpeg"
+               srcset="https://images.leadconnectorhq.com/image/f_webp/q_85/r_640/u_https://assets.cdn.filesafe.space/Sf8lr4KCri6331pAFkmI/media/6ad7698d4323313f81aaff7a.jpeg 640w, https://images.leadconnectorhq.com/image/f_webp/q_85/r_1040/u_https://assets.cdn.filesafe.space/Sf8lr4KCri6331pAFkmI/media/6ad7698d4323313f81aaff7a.jpeg 1040w"
+               sizes="(min-width:1024px) 520px, (min-width:680px) 46vw, 90vw"
+               alt="Trofeo del Best Tech Project 2024 con la placa de Manticore Labs y Bagó"
+               width="520" height="325" loading="lazy" decoding="async">
+          <figcaption>La placa del reconocimiento Best Tech Project 2024: Manticore Labs y Bagó.</figcaption>
+        </figure>
+        <figure>
+          <img src="https://images.leadconnectorhq.com/image/f_webp/q_85/r_640/u_https://assets.cdn.filesafe.space/Sf8lr4KCri6331pAFkmI/media/6ad7698db212bcb9dcc11a26.jpeg"
+               srcset="https://images.leadconnectorhq.com/image/f_webp/q_85/r_640/u_https://assets.cdn.filesafe.space/Sf8lr4KCri6331pAFkmI/media/6ad7698db212bcb9dcc11a26.jpeg 640w, https://images.leadconnectorhq.com/image/f_webp/q_85/r_1040/u_https://assets.cdn.filesafe.space/Sf8lr4KCri6331pAFkmI/media/6ad7698db212bcb9dcc11a26.jpeg 1040w"
+               sizes="(min-width:1024px) 520px, (min-width:680px) 46vw, 90vw"
+               alt="Ceremonia del Ekos Datta AI Business Summit 2024"
+               width="520" height="325" loading="lazy" decoding="async">
+          <figcaption>Ceremonia del Ekos Datta AI Business Summit 2024.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="sectors reveal">
+      <b>También operamos en:</b>
+      <span class="chip">Retail y franquicias</span>
+      <span class="chip">Logística</span>
+      <span class="chip">Defensa</span>
+      <span class="chip">Floricultura y comercio</span>
+      <span class="chip">Protección de datos</span>
+      <span class="chip">Servicios corporativos</span>
+    </div>
+    <p class="note">20 proyectos entregados en siete sectores. En la auditoría le mostramos los que se parecen a su operación.</p>
+
+    <div class="section-cta">
+      <a class="btn btn-primary" href="#calendar-GGLDF6atlF" onclick="if(!document.getElementById('calendar-GGLDF6atlF')){var c=document.querySelector('.c-calendar');if(c){event.preventDefault();c.scrollIntoView();}}">
+        Revisemos su caso en 30 minutos
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SERVICIOS ============ -->
+<section id="ml-servicios">
+  <div class="sparks" aria-hidden="true">
+    <i style="--x:27%;--d:13s;--t:-5s"></i>
+    <i style="--x:84%;--d:16s;--t:-10s"></i>
+    <i style="--x:58%;--d:11s;--t:-1s"></i>
+  </div>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Servicios</span>
+      <h2>Lo que construimos</h2>
+      <p>Siempre por fases, y siempre empezando por el cuello de botella que libera dinero. Un módulo que funciona por sí solo, no un contrato de seis meses antes de ver nada.</p>
+    </div>
+
+    <div class="services">
+      <article class="svc reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></div>
+        <h3>Software a medida por módulos</h3>
+        <p>Plataforma web, API y app de campo construidas por fases, empezando por donde hoy se traba la operación.</p>
+        <p class="for"><b>Para:</b> empresas que operan con Excel, correo y WhatsApp, o con un sistema que ya no escala.</p>
+      </article>
+
+      <article class="svc reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></div>
+        <h3>Modernización y evolutivos</h3>
+        <p>Módulos nuevos, refactor y ajustes sobre sistemas que ya están en producción, sin detener la operación mientras tanto.</p>
+        <p class="for"><b>Para:</b> empresas con sistemas propios que necesitan cambios de negocio o regulatorios.</p>
+      </article>
+
+      <article class="svc reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/><path d="m2 2 20 20" opacity=".55"/></svg></div>
+        <h3>Apps de campo sin conexión</h3>
+        <p>Apps móviles y PWA que registran visitas, pedidos, cobros o inventario sin señal y sincronizan al volver la red.</p>
+        <p class="for"><b>Para:</b> fuerzas de venta, visitadores, técnicos y logística.</p>
+      </article>
+
+      <article class="svc reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12.2 19"/></svg></div>
+        <h3>Integraciones y automatización</h3>
+        <p>Conexión entre ERP, CRM, e-commerce, correo y SMS, con cargas masivas validadas y procesos pesados en segundo plano.</p>
+        <p class="for"><b>Para:</b> equipos que hoy copian datos a mano de un sistema a otro.</p>
+      </article>
+
+      <article class="svc reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div>
+        <h3>Automatización con IA</h3>
+        <p>Flujos donde la IA redacta o clasifica, el código calcula los números y una persona aprueba antes de que algo salga.</p>
+        <p class="for"><b>Para:</b> áreas con documentos y tareas repetitivas que consumen el día.</p>
+      </article>
+
+      <article class="svc reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 4 6v6c0 5 3.4 8.4 8 9.5 4.6-1.1 8-4.5 8-9.5V6l-8-3.5Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <h3>Consultoría técnica</h3>
+        <p>Auditoría, arquitectura, DevOps y CI/CD, pruebas automatizadas y QA para ordenar la base antes de seguir creciendo sobre ella.</p>
+        <p class="for"><b>Para:</b> equipos técnicos que necesitan estabilizar lo que ya tienen.</p>
+      </article>
+    </div>
+
+    <div class="section-cta">
+      <a class="btn btn-primary" href="#calendar-GGLDF6atlF" onclick="if(!document.getElementById('calendar-GGLDF6atlF')){var c=document.querySelector('.c-calendar');if(c){event.preventDefault();c.scrollIntoView();}}">
+        Agendar auditoría técnica
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <small>Treinta minutos, sin costo, con el arquitecto de soluciones.</small>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METODOLOGÍA ============ -->
+<section id="ml-metodologia">
+  <div class="grid-lines" aria-hidden="true"></div>
+  <div class="sparks" aria-hidden="true">
+    <i style="--x:17%;--d:15s;--t:-3s"></i>
+    <i style="--x:66%;--d:12s;--t:-9s"></i>
+    <i style="--x:91%;--d:18s;--t:-14s"></i>
+  </div>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Cómo trabajamos</span>
+      <h2>Usted aprueba antes de que escribamos una línea de código</h2>
+      <p>Scrum con entregas cortas: valida avances en cada sprint en lugar de esperar hasta el final para descubrir que no era eso. Usted es el Product Owner; nosotros ponemos Scrum Master, arquitecto de solución, QA y equipo de desarrollo.</p>
+    </div>
+
+    <div class="flow">
+      <div class="flow-step reveal"><span class="n">01</span><h3>Requerimientos</h3><p>Reuniones con sus usuarios para fijar el alcance real, no el supuesto.</p></div>
+      <div class="flow-step reveal"><span class="n">02</span><h3>Diseño</h3><p>Historias de usuario y mockups aprobados por usted antes de programar.</p></div>
+      <div class="flow-step reveal"><span class="n">03</span><h3>Desarrollo</h3><p>Sprints cortos, cada uno con su demo para que vea el avance real.</p></div>
+      <div class="flow-step reveal"><span class="n">04</span><h3>Pruebas</h3><p>QA dedicado, con pruebas unitarias y de integración sobre cada entrega.</p></div>
+      <div class="flow-step reveal"><span class="n">05</span><h3>Despliegue</h3><p>A ambientes de prueba y producción, con acta de las pruebas realizadas.</p></div>
+      <div class="flow-step reveal"><span class="n">06</span><h3>Operación</h3><p>Verificación en el ambiente final y capacitación de los equipos que lo van a usar.</p></div>
+    </div>
+
+    <ul class="assurance reveal">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5.5 5.5L20 7"/></svg>Mockups e historias aprobados antes de programar</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5.5 5.5L20 7"/></svg>QA dedicado que revisa cada entrega</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5.5 5.5L20 7"/></svg>Capacitación por rol y manual de usuario</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5.5 5.5L20 7"/></svg>Garantía de 6 a 12 meses sobre errores del sistema</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5.5 5.5L20 7"/></svg>El código queda en su repositorio</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5.5 5.5L20 7"/></svg>Pagos por etapas, contra entregas verificadas</li>
+    </ul>
+
+    <div class="section-cta">
+      <a class="btn btn-primary" href="#calendar-GGLDF6atlF" onclick="if(!document.getElementById('calendar-GGLDF6atlF')){var c=document.querySelector('.c-calendar');if(c){event.preventDefault();c.scrollIntoView();}}">
+        Agendar auditoría técnica
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="ml-faq">
+  <div class="sparks" aria-hidden="true">
+    <i style="--x:33%;--d:16s;--t:-6s"></i>
+    <i style="--x:76%;--d:13s;--t:-11s"></i>
+    <i style="--x:12%;--d:19s;--t:-2s"></i>
+  </div>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Preguntas frecuentes</span>
+      <h2>Lo que suelen preguntarnos antes de agendar</h2>
+    </div>
+
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary class="faq-q">¿Qué pasa exactamente en la auditoría de 30 minutos?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="faq-a">Una videollamada con el arquitecto de soluciones. Le preguntamos qué problema está frenando hoy la operación o las ventas, qué sistemas y base de datos usa, quién da soporte y cuántas horas le dedica, y qué resolvería primero si pudiera elegir una sola cosa. No hay presentación comercial. Dentro de las 24 horas hábiles siguientes le llega por escrito qué entendimos, qué lo está causando y qué conviene resolver primero.</div>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-q">¿Cuánto cuesta empezar?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="faq-a">El primer paso no cuesta. Después hay dos caminos: una semana de Product Discovery Sprint, donde dejamos diseñados la base de datos, el mapa de APIs y las pantallas antes de programar nada; o ir directo al primer módulo, si el alcance ya está claro. En los dos casos recibe una propuesta formal con alcance, tiempos y costo antes de comprometerse a nada.</div>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-q">Ya tenemos proveedor o equipo interno. ¿Tiene sentido hablar?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="faq-a">Pasa seguido. Muchas veces entramos por un módulo puntual o para destrabar un backlog que no avanza, trabajando al lado del equipo que ya está. Y si al final no hacemos nada juntos, la auditoría le sirve igual como segunda opinión técnica.</div>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-q">¿Por qué no contratar un freelancer?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="faq-a">Un freelancer es una persona. Nosotros somos un equipo con arquitecto, QA e historias de usuario documentadas: si alguien sale del proyecto, el proyecto sigue. Esa diferencia se nota cuando el sistema que estamos construyendo sostiene su operación diaria.</div>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-q">¿Mi equipo va a saber usarlo?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="faq-a">Capacitamos a los usuarios de cada rol que va a operar el sistema y entregamos manual de usuario. La adopción es parte del cierre del proyecto, no un servicio aparte que se cotiza después.</div>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-q">¿Qué pasa si algo falla después de la entrega?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="faq-a">Damos de 6 a 12 meses de garantía, según el tamaño del proyecto, sobre errores del sistema. Una funcionalidad nueva que no estaba en el alcance no entra por garantía: se analiza y se cotiza aparte. Queda escrito en el contrato desde el principio, para que nadie descubra la regla a mitad de camino.</div>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-q">¿De quién es el código?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="faq-a">Suyo. El código queda en su repositorio, junto con las historias de usuario y los mockups aprobados. Lo que paga es suyo, y no depende de que nosotros sigamos en la foto.</div>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-q">¿Qué pasa con la seguridad de nuestros datos?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="faq-a">Trabajamos en sectores regulados, donde cada sistema lleva roles, aprobaciones y registro de quién hizo qué y cuándo. Desarrollamos sobre ambientes de prueba: no necesitamos quedarnos con la información productiva de su empresa para construir lo que nos pide.</div>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-q">¿Cuánto se demora un proyecto?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="faq-a">Depende del alcance, y justamente por eso construimos por módulos: el objetivo es que algo funcione pronto, no dentro de un año. Como referencia, un evolutivo reciente —levantamiento, mockups, backend, frontend y pruebas— se entregó en tres semanas y media.</div>
+      </details>
+    </div>
+
+    <div class="section-cta center">
+      <a class="btn btn-primary" href="#calendar-GGLDF6atlF" onclick="if(!document.getElementById('calendar-GGLDF6atlF')){var c=document.querySelector('.c-calendar');if(c){event.preventDefault();c.scrollIntoView();}}">
+        Agendar auditoría técnica
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <small>¿Su pregunta no está acá? Se responde mejor en la llamada.</small>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA FINAL ============ -->
+<section class="final">
+  <div class="final-in">
+    <div class="sparks" aria-hidden="true">
+      <i style="--x:20%;--d:11s;--t:-4s"></i>
+      <i style="--x:80%;--d:14s;--t:-9s"></i>
+      <i style="--x:50%;--d:17s;--t:-1s"></i>
+    </div>
+    <div class="wrap">
+      <span class="eyebrow">Auditoría técnica · sin costo</span>
+      <h2>¿Qué es lo que hoy no lo deja crecer?</h2>
+      <p>Treinta minutos con el arquitecto de soluciones alcanzan para saber si tiene arreglo, cuánto pesa y qué va primero. Sin compromiso y sin presentación comercial.</p>
+      <a class="btn btn-primary" href="#calendar-GGLDF6atlF" onclick="if(!document.getElementById('calendar-GGLDF6atlF')){var c=document.querySelector('.c-calendar');if(c){event.preventDefault();c.scrollIntoView();}}">
+        Agendar mi auditoría técnica
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <div class="wrap">
+    <p>© 2026 Manticore Labs. Todos los derechos reservados.</p>
+  </div>
+</footer>
+
+</div>
+</body>
+</html>
