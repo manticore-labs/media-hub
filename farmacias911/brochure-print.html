@@ -2,161 +2,232 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <title>Manticore Labs — Propuesta Farmacias 911</title>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manticore Labs — Farmacias 911</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
   <style>
     @page { size: A4; margin: 0; }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: #0b1220; color: #fff; font-family: "IBM Plex Sans", sans-serif; }
+    html, body { margin: 0; padding: 0; background: #e7e9ee; color: #2c313a; font-family: Satoshi, "Segoe UI", sans-serif; }
     .page {
-      width: 210mm; height: 297mm;
-      page-break-after: always;
-      break-after: page;
-      position: relative;
-      overflow: hidden;
-      background: #0b1220;
+      width: 210mm; height: 297mm; padding: 8mm 9mm 7mm; background: #e7e9ee;
+      page-break-after: always; break-after: page;
+      display: flex; flex-direction: column; gap: 3.2mm; overflow: hidden;
     }
     .page:last-child { page-break-after: auto; break-after: auto; }
-    .page img.fill {
-      width: 100%; height: 100%;
-      object-fit: contain;
-      object-position: center top;
-      background: #0b1220;
-      display: block;
-    }
-    .text-page {
-      padding: 18mm 16mm 16mm;
-      display: flex;
-      flex-direction: column;
-      gap: 10mm;
-    }
     .brand {
-      display: flex; align-items: center; gap: 10px;
-      font-family: "Space Grotesk", sans-serif;
-      font-weight: 700; letter-spacing: 0.04em;
-      text-transform: uppercase; font-size: 12px; color: #e8b923;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-family: "Clash Grotesk", "Segoe UI", sans-serif;
+      font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      font-size: 10px; color: #5f697c;
     }
-    .brand img { height: 28px; width: auto; }
+    .brand-name { display: flex; align-items: center; gap: 6px; }
+    .brand img { height: 16px; width: auto; }
     h1 {
       margin: 0;
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 28px; line-height: 1.15; letter-spacing: -0.02em;
-      max-width: 18ch;
+      font-family: "Clash Grotesk", "Segoe UI", sans-serif;
+      font-size: 22px; line-height: 1.05; color: #111317; letter-spacing: -0.02em;
     }
-    .lead { margin: 0; color: #c5cddb; font-size: 13.5px; line-height: 1.5; max-width: 62ch; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
-    .card {
-      border: 1px solid rgba(232,185,35,0.35);
-      background: #101a2c;
-      padding: 5mm 5mm 4.5mm;
-      border-radius: 2px;
-    }
-    .card h2 {
+    .lead { margin: 1.4mm 0 0; font-size: 12px; line-height: 1.4; }
+    h2 {
       margin: 0 0 2mm;
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 13px; color: #e8b923; letter-spacing: 0.04em; text-transform: uppercase;
+      font-family: "Clash Grotesk", "Segoe UI", sans-serif;
+      font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #5f697c;
     }
-    .card p, .card li { margin: 0; color: #c5cddb; font-size: 12.5px; line-height: 1.45; }
-    .card ul { margin: 0; padding-left: 4mm; }
-    .card li + li { margin-top: 1.5mm; }
-    .full { grid-column: 1 / -1; }
-    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin-top: 2mm; }
-    .step {
-      border-top: 2px solid #e8b923;
-      padding-top: 3mm;
+    .card { background: #ffffff; padding: 3.4mm 3.6mm; }
+    .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 3.2mm; }
+    .kpi { display: flex; align-items: baseline; gap: 3mm; }
+    .kpi b {
+      font-family: "Clash Grotesk", "Segoe UI", sans-serif;
+      font-size: 26px; line-height: 1; color: #111317;
     }
-    .step b {
-      display: block;
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 12.5px; color: #fff; margin-bottom: 1.5mm;
+    .kpi span { font-size: 12px; line-height: 1.25; }
+    .offer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.2mm; }
+    .tile b { display: block; color: #111317; font-size: 13px; margin-bottom: 1.2mm; }
+    .tile p, .area p, .step p, .copy p { margin: 0; font-size: 12px; line-height: 1.35; }
+    .mini { display: flex; gap: 1.4mm; margin-top: 2mm; }
+    .mini span {
+      flex: 1; background: #eef1f5; color: #2c313a; font-size: 10px; line-height: 1.2;
+      padding: 1.6mm 1mm; text-align: center;
     }
-    .step span { font-size: 12px; color: #c5cddb; line-height: 1.4; }
+    .bar { display: grid; grid-template-columns: 32mm 1fr 12mm; gap: 2.4mm; align-items: center; font-size: 13px; margin-top: 2.8mm; }
+    .bar b { color: #111317; }
+    .track { height: 8mm; background: #e4e7ee; }
+    .track i { display: block; height: 100%; background: #0c5af5; }
+    .track .alt { background: #8b93a1; }
+    .track .soft { background: #c5cad3; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.2mm; }
+    .step { border-top: 2px solid #d5d8de; padding-top: 2mm; }
+    .step em { font-style: normal; color: #0c5af5; font-family: "Clash Grotesk", "Segoe UI", sans-serif; font-weight: 700; font-size: 14px; }
+    .step b { display: block; color: #111317; font-size: 13px; margin: 0.8mm 0; }
+    .areas { display: grid; grid-template-columns: 1fr 1fr; gap: 3.2mm; }
+    .area b { display: block; color: #111317; font-size: 13px; margin-bottom: 1mm; }
+    .primero {
+      background: #ffffff; border: 2px solid #0c5af5; padding: 3.4mm 3.6mm;
+      display: flex; flex-direction: column; gap: 2.6mm;
+    }
+    .copy h3, .plain h3 {
+      margin: 0 0 2mm;
+      font-family: "Clash Grotesk", "Segoe UI", sans-serif;
+      font-size: 16px; color: #111317;
+    }
+    .copy p + p { margin-top: 1.2mm; }
+    .copy b, .plain b { color: #111317; }
+    .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.8mm; }
+    .flow li { background: #eef1f5; padding: 3.2mm 2mm; }
+    .flow b { display: block; color: #0c5af5; font-size: 12px; margin-bottom: 0.6mm; }
+    .flow span { display: block; color: #111317; font-size: 11px; line-height: 1.2; }
+    .flow small { display: block; color: #5f697c; font-size: 9.5px; margin-top: 0.6mm; }
+    .spine {
+      display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 2mm; align-items: center;
+      background: #ffffff; padding: 3mm 3.6mm;
+    }
+    .spine div { text-align: center; }
+    .spine b { display: block; color: #111317; font-size: 12px; }
+    .spine span { font-size: 11px; line-height: 1.25; }
+    .spine i { color: #0c5af5; font-style: normal; font-weight: 700; font-size: 16px; }
+    .plain {
+      background: #ffffff; border-left: 3px solid #d5d8de; padding: 5.5mm 5mm;
+    }
+    .plain p { margin: 0; font-size: 14px; line-height: 1.45; }
+    .plain p + p { margin-top: 2.2mm; }
     .footer {
-      margin-top: auto;
-      display: flex; justify-content: space-between; align-items: end; gap: 8mm;
-      border-top: 1px solid rgba(255,255,255,0.08);
-      padding-top: 4mm;
-      font-size: 12px; color: #c5cddb;
+      margin-top: auto; flex-shrink: 0;
+      display: flex; justify-content: space-between; gap: 4mm; align-items: center;
+      background: #111317; color: #e7e9ee; padding: 3mm 3.6mm; font-size: 12px;
     }
-    .footer a { color: #e8b923; text-decoration: none; }
-    .cta {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 12px; font-weight: 700; color: #0b1220;
-      background: #e8b923; padding: 3mm 4mm; display: inline-block;
+    .footer a { color: #111317; background: #ffffff; text-decoration: none;
+      font-family: "Clash Grotesk", "Segoe UI", sans-serif; font-weight: 700; padding: 2mm 3mm; }
+    @media (max-width: 720px) {
+      .page { width: auto; height: auto; padding: 16px; overflow: visible; gap: 12px; }
+      h1 { font-size: 26px; }
+      .lead, .tile p, .area p, .step p, .copy p, .plain p, .flow li, .footer { font-size: 16px; line-height: 1.4; }
+      .kpi b { font-size: 32px; }
+      .kpis, .offer, .areas, .spine, .steps, .flow, .mini { display: flex; flex-direction: column; }
+      .spine i { display: none; }
+      .footer { flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
 <body>
-  <section class="page">
-    <img class="fill" src="assets/infografia-confianza.jpg" alt="Manticore Labs — 8 años de trayectoria" />
-  </section>
-
-  <section class="page">
-    <img class="fill" src="assets/infografia-soluciones.jpg" alt="Soluciones logísticas e integración" />
-  </section>
-
-  <section class="page text-page">
+  <section class="page" id="empresa">
     <div class="brand">
-      <img src="assets/logo.png" alt="" />
-      <span>Manticore Labs · Farmacias 911 &amp; Boticas Unidas</span>
+      <span class="brand-name"><img src="assets/logo.png" alt="" /> Manticore Labs · Quito</span>
+      <span>manticore-labs.com</span>
+    </div>
+    <div class="card">
+      <h1>Software a la medida que llega a producción</h1>
+      <p class="lead">Escuchamos qué le está costando tiempo a su operación, le mostramos un prototipo que puede probar y construimos el sistema que se queda funcionando. Sin paquetes cerrados y sin reemplazar lo que ya usa.</p>
+    </div>
+    <div class="kpis">
+      <div class="card kpi"><b>8 años</b><span>de trayectoria desarrollando software</span></div>
+      <div class="card kpi"><b>100%</b><span>de proyectos en producción</span></div>
     </div>
     <div>
-      <h1>Propuesta inicial post-reunión</h1>
-      <p class="lead" style="margin-top:4mm">A partir de lo conversado el 26 de noviembre: acoplar lo que ya corre entre Boticas Unidas (bodega/despacho) y Farmacias 911 (red de venta), sin reescribir sus sistemas. Empezamos por un frente medible, con prototipo validado antes de contrato.</p>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <h2>Frente sugerido</h2>
-        <p><strong style="color:#fff">Demanda y abastecimiento</strong> — ventas + stock → reposición por local antes del quiebre. Zona piloto, contraste vs pedido actual.</p>
-      </div>
-      <div class="card">
-        <h2>Otros frentes</h2>
-        <ul>
-          <li><strong style="color:#fff">Conciliación y bots</strong> — liquidaciones vs libros cuando el tercero no abre API.</li>
-          <li><strong style="color:#fff">Documentos y permisos</strong> — roles entre empresas y evidencia auditable.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h2>Soluciones que aplican a su operación</h2>
-        <ul>
-          <li>Predicción de demanda y reabastecimiento multi-local</li>
-          <li>Control de inventario / lotes y vencimientos (FEFO)</li>
-          <li>Bots de datos e IA cuando no hay API</li>
-          <li>Capa de integración (APIs, eventos, colas)</li>
-          <li>Centralización y conciliación de pedidos / liquidaciones</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h2>Impacto típico (referencia industria)</h2>
-        <ul>
-          <li>−60% a −80% tiempo de procesamiento documental</li>
-          <li>Exactitud de inventario 98%–99.5%</li>
-          <li>−20% a −35% tiempos order-to-delivery</li>
-          <li>ROI orientativo 6–14 meses</li>
-        </ul>
-      </div>
-      <div class="card full">
-        <h2>Cómo trabajamos</h2>
-        <div class="steps">
-          <div class="step"><b>1 · Alcance</b><span>Frente, datos y accesos mínimos. ~60 min.</span></div>
-          <div class="step"><b>2 · Prototipo</b><span>Sobre sus datos reales. Gerencia + operación validan.</span></div>
-          <div class="step"><b>3 · Entrega</b><span>Acoplado a su ambiente. Pago por fases: inicio + entrega.</span></div>
+      <h2>Quiénes somos</h2>
+      <p class="lead" style="margin-bottom:2mm">Una empresa ecuatoriana que construye software para operaciones que ya están en marcha. Trabajamos con empresas privadas, instituciones públicas y clientes de otros países.</p>
+      <div class="offer">
+        <div class="card tile">
+          <b>Software a la medida</b>
+          <p>Web, móvil y APIs hechas para su proceso.</p>
+          <div class="mini"><span>Web</span><span>Móvil</span><span>APIs</span></div>
+        </div>
+        <div class="card tile">
+          <b>Integración de sistemas</b>
+          <p>ERP, bases de datos, portales y archivos que hoy no se hablan.</p>
+          <div class="mini"><span>ERP</span><span>Datos</span><span>Archivos</span></div>
+        </div>
+        <div class="card tile">
+          <b>Automatización</b>
+          <p>Cargas, cruces y consultas que hoy se hacen a mano.</p>
+          <div class="mini"><span>Cargas</span><span>Cruces</span><span>Consultas</span></div>
         </div>
       </div>
     </div>
-
+    <div class="card">
+      <h2>De dónde vienen los proyectos</h2>
+      <div class="bar"><span>Internacional</span><div class="track"><i style="width:50%"></i></div><b>50%</b></div>
+      <div class="bar"><span>Privadas</span><div class="track"><i class="alt" style="width:35%"></i></div><b>35%</b></div>
+      <div class="bar"><span>Públicas</span><div class="track"><i class="soft" style="width:15%"></i></div><b>15%</b></div>
+    </div>
+    <div class="card">
+      <h2>Cómo trabajamos</h2>
+      <div class="steps">
+        <div class="step"><em>01</em><b>El problema</b><p>Con gerencia y con quien opera: sistemas, datos y qué quieren mejorar.</p></div>
+        <div class="step"><em>02</em><b>Prototipo</b><p>Lo prueban con su propio proceso y se ajusta antes de firmar.</p></div>
+        <div class="step"><em>03</em><b>Acuerdo</b><p>Alcance, plazos y pagos por fases, con el prototipo ya aprobado.</p></div>
+        <div class="step"><em>04</em><b>Entrega</b><p>Por módulos, funcionando en su ambiente, documentado y con soporte.</p></div>
+      </div>
+    </div>
+    <div>
+      <h2>Casos que ya están funcionando</h2>
+      <div class="areas">
+        <div class="card area"><b>Logística</b><p>El rastro vivía en hojas. Ahora cada movimiento queda con lote y guía.</p><div class="mini"><span>Plan</span><span>Bodega</span><span>Guía</span></div></div>
+        <div class="card area"><b>Conciliación</b><p>La factura se revisaba aparte. Ahora el monto se compara contra lo aprobado.</p><div class="mini"><span>Tope</span><span>Factura</span><span>Cruce</span></div></div>
+        <div class="card area"><b>Gestión documental</b><p>Cada tipo pedía una pantalla. Ahora el formulario lo arma un administrador y lo firmado no se reescribe.</p><div class="mini"><span>Campos</span><span>Firma</span><span>Versión</span></div></div>
+        <div class="card area"><b>Integración</b><p>El archivo o el ERP se volvían a cargar a mano. Ahora entra, se procesa y sincroniza.</p><div class="mini"><span>Excel</span><span>Proceso</span><span>API</span></div></div>
+      </div>
+    </div>
     <div class="footer">
-      <div>
-        <div class="cta">Agendar 2.ª reunión</div>
-        <p style="margin:3mm 0 0">Versión web (detalle interactivo):<br />
-          <a href="https://manticore-labs.github.io/media-hub/farmacias911/">manticore-labs.github.io/media-hub/farmacias911/</a>
-        </p>
+      <span>info@manticore-labs.com · En 30 minutos vemos por dónde empezar.</span>
+      <a href="https://manticore-labs.github.io/media-hub/landing/">Ver la landing</a>
+    </div>
+  </section>
+
+  <section class="page" id="farmacias">
+    <div class="brand">
+      <span class="brand-name"><img src="assets/logo.png" alt="" /> Manticore Labs</span>
+      <span>Página para esta operación</span>
+    </div>
+    <div class="card">
+      <h1>Farmacias 911 y Boticas Unidas</h1>
+      <p class="lead">Acoplar bodega y despacho con la red de venta, sin reescribir sus sistemas. Cada frente usa un flujo que ya opera en otro caso. El primero a mirar es el abastecimiento.</p>
+    </div>
+    <div class="spine">
+      <div><b>Boticas Unidas</b><span>Bodega y despacho</span></div>
+      <i>→</i>
+      <div><b>Un frente primero</b><span>Abastecer, conciliar o documentar</span></div>
+      <i>→</i>
+      <div><b>Farmacias 911</b><span>Red de venta</span></div>
+    </div>
+
+    <article class="primero">
+      <div class="copy">
+        <h3>Abastecimiento</h3>
+        <p><b>Problema.</b> El pedido del local y el stock de bodega no están en el mismo circuito.</p>
+        <p><b>Qué hicimos.</b> Planificación, pedido con aprobación, distribución y bodega virtual, ligados al lote y a la guía.</p>
+        <p><b>Qué cambió.</b> El rastro se consulta. Aquí serviría para reponer por local antes del quiebre.</p>
       </div>
-      <div style="text-align:right">
-        manticore-labs.com<br />
-        8 años · 100% proyectos en producción
-      </div>
+      <ol class="flow">
+        <li><b>01</b><span>Plan del periodo<small>Por tipo y por persona</small></span></li>
+        <li><b>02</b><span>Pedido aprobado<small>Con un responsable</small></span></li>
+        <li><b>03</b><span>Distribución<small>Hacia el punto de venta</small></span></li>
+        <li><b>04</b><span>Bodega virtual<small>Recepción y salida</small></span></li>
+        <li><b>05</b><span>Lote y guía<small>Se consulta, no se rearma</small></span></li>
+      </ol>
+    </article>
+    <article class="plain">
+      <h3>Conciliación</h3>
+      <p><b>Problema.</b> Lo liquidado y lo registrado se cruzan en una hoja aparte.</p>
+      <p><b>Qué hicimos.</b> El tope se aprueba, la factura PDF y XML se compara contra ese tope, y el presupuesto se reparte por zona antes de gastar.</p>
+      <p><b>Qué cambió.</b> La diferencia queda visible. Aquí aplica a liquidaciones, también si el tercero no abre una API.</p>
+    </article>
+    <article class="plain">
+      <h3>Gestión documental</h3>
+      <p><b>Problema.</b> Cada trámite entre las dos empresas pide un formato distinto.</p>
+      <p><b>Qué hicimos.</b> Un administrador arma el formulario. Lo firmado queda con usuario, fecha y hora, y no se reescribe si cambia el catálogo.</p>
+      <p><b>Qué cambió.</b> El cierre es PDF y XML con historial. Aquí serían los roles entre bodega y red.</p>
+    </article>
+    <article class="plain">
+      <h3>Conexión de lo que ya usan</h3>
+      <p><b>Problema.</b> El archivo masivo o el ERP se vuelven a cargar a mano.</p>
+      <p><b>Qué hicimos.</b> El archivo entra y se procesa en segundo plano. Si hay API, las tareas programadas sincronizan sin programar dentro del ERP.</p>
+      <p><b>Qué cambió.</b> Cada rol ve lo suyo y el otro sistema recibe el resultado.</p>
+    </article>
+    <div class="footer">
+      <span>Sin cifras de resultado. Prototipo antes de contrato.</span>
+      <a href="https://manticore-labs.github.io/media-hub/landing/">Ver los casos en la landing</a>
     </div>
   </section>
 </body>
