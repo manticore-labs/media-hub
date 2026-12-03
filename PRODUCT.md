@@ -4,7 +4,9 @@
 Landing + PDF pack comercial de **Manticore Labs** para un cliente concreto. No es un catálogo público de clientes: deep links por carpeta bajo GitHub Pages.
 
 ## Current surface
-`farmacias911/` — follow-up post-reunión 26 nov con **Farmacias 911** y **Boticas Unidas**.
+`landing/` — landing pública general de Manticore Labs (publicada en `/media-hub/landing/`). No nombra clientes en los casos.
+
+`farmacias911/` — follow-up post-reunión 26 nov con **Farmacias 911** y **Boticas Unidas**. Su `index.html` solo redirige a `landing/`; aquí quedan el brochure y las fichas.
 
 ## Audience
 Gerencia / operación / TI de Farmacias 911 y Boticas Unidas. Decisores que reenvían material por correo y WhatsApp.

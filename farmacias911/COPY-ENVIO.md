@@ -2,7 +2,7 @@
 
 **Antes de mandar:** pegar en el grupo interno y pedir OK (Adrian / Cristian).
 
-Link web: https://manticore-labs.github.io/media-hub/farmacias911/  
+Link web: https://manticore-labs.github.io/media-hub/landing/  
 Adjunto: `brochure.pdf`  
 Imagen WhatsApp: `assets/wa-share.jpg`
 
@@ -24,7 +24,7 @@ En el PDF adjunto encontrarás:
 3) Una propuesta corta de trabajo por etapas, con el frente sugerido: demanda y abastecimiento entre Boticas Unidas y la red 911.
 
 También pueden revisar la versión web (más detalle interactivo) aquí:
-https://manticore-labs.github.io/media-hub/farmacias911/
+https://manticore-labs.github.io/media-hub/landing/
 
 Cuando hayan revisado el material, podemos coordinar una llamada breve para conocer sus comentarios y definir juntos qué área conviene evaluar primero.
 
@@ -46,7 +46,7 @@ Gracias por la reunión. Te comparto lo que preparamos para Farmacias 911 / Boti
 
 • PDF con quiénes somos, soluciones de integración y la propuesta por etapas
 • Versión web (para compartir con el equipo):
-https://manticore-labs.github.io/media-hub/farmacias911/
+https://manticore-labs.github.io/media-hub/landing/
 
 El frente que sugerimos revisar primero: demanda y abastecimiento (bodega ↔ locales).
 
