@@ -42,5 +42,5 @@ Editorial flyer corporativo dark: navy profundo + oro. Confianza B2B, no “AI b
 Estilo alineado a láminas Gemini ya generadas (navy/oro, retícula, tipografía display). Web debe matchear esa paleta, no pelear con cyan dominante.
 
 ## QA gate
-- `npx impeccable detect farmacias911/`
+- `npx impeccable detect landing/`
 - Checklist ui-ux-pro-max: contraste 4.5:1, focus visible, reduced-motion, 375/768/1024, SVG no emoji, hover 150–300ms
