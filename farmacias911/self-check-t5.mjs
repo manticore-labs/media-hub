@@ -6,39 +6,38 @@ const html = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "index.h
 const fails = [];
 const must = (c, m) => { if (!c) fails.push(m); };
 
-must(html.includes('id="inicio"'), "missing hero section");
-must(html.includes("hero-launch") && html.includes("hero-display"), "missing launch hero");
-must(html.includes("info@manticore-labs.com"), "missing email");
-must(!html.includes('aside class="preview"'), "preview panel should be removed");
-must(!html.includes("hero-actions rise"), "hero CTA buttons should stay removed");
-must(html.includes("trust-strip") && html.includes("trust-logos"), "missing client trust strip under hero");
-must(html.includes('id="quienes-somos"'), "missing quienes somos section");
-must(html.includes('id="forma-de-trabajar"'), "missing forma de trabajar section");
-must(html.includes('id="soluciones"'), "missing soluciones section");
-must(html.includes('data-nav="quienes-somos"') && html.includes('data-nav="soluciones"'), "missing header nav indices");
-must(html.includes("presence-wrap") && html.includes("stroke-dasharray"), "missing SVG donut");
-must(html.includes("Diners Club") && html.includes("LATAM Airlines"), "missing clients");
-must(html.includes("assets/clients/logo-diners-club.png") && html.includes("assets/clients/logo-latam-airlines.png"), "missing client logo images");
-must(html.includes("trust-marquee") && html.includes("trustScroll"), "missing logo marquee motion");
-must(html.includes('alt="Diners Club"') && html.includes('alt="ObvioHealth"'), "missing brand alt typography labels");
-must(html.includes('data-tab="integracion"'), "missing 4th category tab");
-must(html.includes('data-dialog="mm360"'), "missing sample logistics case");
-must(html.includes("tech-box"), "missing technical detail");
-must(html.includes("story-timeline") && html.includes("01 · Dolor"), "missing storytelling timeline in cases");
-must(html.includes("Leer historia") || html.includes("story-step"), "missing story CTAs");
-must(html.includes("cardIcons") && html.includes("card-icon"), "missing solution card icons");
-must(html.includes("data-preview") && html.includes("card-preview"), "missing card hover preview");
-must(html.includes("storyBeat") || html.includes("is-live"), "missing modal timeline animation");
-must((html.match(/El cliente /g) || []).length >= 8, "stories must name el cliente in dolor");
-must(html.includes("caseScene") || html.includes("Bodega"), "missing case-specific story visuals");
-must(html.includes("min(960px") || html.includes("960px"), "dialog should be enlarged");
-must(!html.includes('class="dock"') && !html.includes("Descargar PDF"), "dock CTA block should be removed");
-must(!/Agendar 2\.\s*ª reunión/.test(html), "old agenda CTA still present");
-must(html.includes("empresa ecuatoriana") && html.includes("desarrollo de software a la medida"), "missing company intro in quiénes somos");
-must(html.includes("page-shell") && html.includes("site-head"), "missing scroll page shell");
+// Landing general: nunca nombrar clientes de los casos.
+must(!/farmacias\s*911|boticas/i.test(html), "no debe nombrar Farmacias 911 ni Boticas Unidas");
+must(!/[—–…]/.test(html), "sin guiones largos ni puntos suspensivos tipográficos");
+must(!/Descargar PDF|brochure\.pdf/.test(html), "la landing no enlaza el PDF");
+
+// Diseño: estructura de DESIGN 1.md con los colores de Manticore (navy y dorado)
+must(html.includes("#101d3a") && html.includes("#e5a800"), "faltan el navy y el dorado de la marca");
+must(!/#2f39ba|#ff5ec4|#060419/i.test(html), "no usar los colores indigo/magenta de DESIGN 1.md");
+must(html.includes("clash-grotesk") && html.includes("satoshi"), "faltan tipografías Clash Grotesk y Satoshi");
+must(!html.includes("theme-toggle") && !html.includes('data-theme="light"'), "el diseño no tiene modo claro");
+
+// Secciones
+for (const id of ["inicio", "quienes-somos", "como-trabajamos", "soluciones"]) must(html.includes(`id="${id}"`), `falta la sección #${id}`);
+must(html.includes('data-nav="quienes-somos"') && html.includes('data-nav="soluciones"'), "faltan enlaces del nav");
+must(html.includes("empresa ecuatoriana"), "falta presentación de la empresa");
+must(html.includes("info@manticore-labs.com") && html.includes("leadconnectorhq.com/widget/bookings"), "faltan correo o agenda");
+
+// Logos de clientes
+const logos = html.match(/assets\/clients\/logo-[a-z-]+\.png/g) || [];
+must(new Set(logos).size >= 13, "faltan logos de clientes en el carrusel");
+must(html.includes('alt="Diners Club"') && html.includes('alt="LATAM Airlines"'), "faltan textos alternativos de logos");
+
+// Soluciones: 4 áreas, 2 casos por área, íconos SVG del sprite
+for (const a of ["logistica", "conciliacion", "documental", "integracion"]) {
+  must((html.match(new RegExp(`area: "${a}"`, "g")) || []).length === 2, `el área ${a} debe tener exactamente 2 casos`);
+}
+must((html.match(/<symbol id="i-/g) || []).length >= 40, "falta el sprite de íconos");
+must(html.includes('role="tablist"') && html.includes('aria-modal="true"'), "faltan tabs o diálogo accesibles");
+must(!/REGA/.test(html), "no atribuirse REGA");
 
 if (fails.length) {
   console.error("FAIL\n" + fails.map((f) => " - " + f).join("\n"));
   process.exit(1);
 }
-console.log("OK scroll landing invariants");
+console.log("OK landing general");
