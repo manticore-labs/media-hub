@@ -6,7 +6,9 @@ Landing + PDF pack comercial de **Manticore Labs** para un cliente concreto. No 
 ## Current surface
 `landing/` — landing pública general de Manticore Labs (publicada en `/media-hub/landing/`). No nombra clientes en los casos.
 
-`farmacias911/` — follow-up post-reunión 26 nov con **Farmacias 911** y **Boticas Unidas**. Su `index.html` solo redirige a `landing/`; aquí quedan el brochure y las fichas.
+`farmacias911/` — follow-up post-reunión 26 nov con **Farmacias 911** y **Boticas Unidas**. Su `index.html` solo redirige a `landing/`. El brochure y el borrador de envío quedan en la raíz de esa carpeta; las fichas internas, en `farmacias911/notas/`.
+
+`grupovargu/` — demo de seguimiento de encargos de Grupo VarGu. Ruta: `/grupovargu/`.
 
 ## Audience
 Gerencia / operación / TI de Farmacias 911 y Boticas Unidas. Decisores que reenvían material por correo y WhatsApp.

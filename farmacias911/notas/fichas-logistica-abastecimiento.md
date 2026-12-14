@@ -66,6 +66,6 @@
 
 ## Evidencia sugerida para el ticket
 
-- Este archivo: `farmacias911/fichas-logistica-abastecimiento.md` (o copiá las tablas al ticket)
+- Este archivo: `farmacias911/notas/fichas-logistica-abastecimiento.md` (o copiá las tablas al ticket)
 - Visual 1 + Visual 2 (cuando existan)
 - Línea de verificación: `MM360 — verificado con: ___ / Inyección — verificado con: ___`
