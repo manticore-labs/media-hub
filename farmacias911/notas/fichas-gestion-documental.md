@@ -71,7 +71,7 @@
 
 ## Evidencia sugerida para el ticket
 
-- Este archivo: `farmacias911/fichas-gestion-documental.md` (o copiá las tablas al ticket)
+- Este archivo: `farmacias911/notas/fichas-gestion-documental.md` (o copiá las tablas al ticket)
 - Visual 1 + Visual 2 (cuando existan)
 - Línea de verificación: `Formulario de control — verificado con: ___ / Documento firmado — verificado con: ___`
 - Nota de la explicación: en caso de haber, queda fuera de este repo. No se adjunta ni se cita la ruta.

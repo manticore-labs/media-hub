@@ -73,7 +73,7 @@
 
 ## Evidencia sugerida para el ticket
 
-- Este archivo: `farmacias911/fichas-conciliacion-financiera.md` (o copiá las tablas al ticket)
+- Este archivo: `farmacias911/notas/fichas-conciliacion-financiera.md` (o copiá las tablas al ticket)
 - Visual 1 + Visual 2 (cuando existan)
 - Línea de verificación: `GIP + REGA — verificado con: ___ / Zonales — verificado con: ___`
 - Nota de la explicación: en caso de haber, queda fuera de este repo. No se adjunta ni se cita la ruta.

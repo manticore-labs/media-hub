@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encargos de hoy — Grupo VarGu</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F8F9FA;
+    --paper: #fff;
+    --ink: #1A1B22;
+    --muted: #444653;
+    --faint: #757684;
+    --line: #C4C5D5;
+    --soft: #F1F3F6;
+    --primary: #00288E;
+    --primary-2: #1E40AF;
+    --err-bg: #FFDAD6;
+    --err: #93000A;
+    --ok-bg: #DCFCE7;
+    --ok: #14532D;
+    --chip: #E5E7EB;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Geist, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  header, main { max-width: 1120px; margin: 0 auto; padding: 16px 24px; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    max-width: none;
+  }
+  header .inner { max-width: 1120px; margin: 0 auto; width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .brand { font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: 18px; }
+  .brand small { display: block; font-family: Geist, sans-serif; font-weight: 500; font-size: 12px; color: var(--muted); }
+  .hoy { font-family: "Space Mono", ui-monospace, monospace; font-size: 13px; color: var(--muted); }
+  h1 { font-family: "Space Grotesk", sans-serif; font-size: 36px; line-height: 44px; letter-spacing: -0.5px; margin: 0; }
+  h2 { font-family: "Space Grotesk", sans-serif; font-size: 24px; line-height: 32px; margin: 0; color: var(--primary); }
+  .lede { color: var(--muted); margin: 4px 0 0; max-width: 62ch; }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .counts { display: grid; grid-template-columns: repeat(3, 120px); gap: 8px; }
+  .count { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 8px 16px; }
+  .count b { display: block; font-family: "Space Mono", monospace; font-size: 20px; line-height: 28px; }
+  .count.bad { background: var(--err-bg); color: var(--err); }
+  .count span { font-size: 12px; font-weight: 500; }
+  .tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 24px 0 12px; }
+  .tabs { display: flex; gap: 4px; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 4px; }
+  .tabs button, .btn, .ghost {
+    font: inherit;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .tabs button { border: 1px solid transparent; background: transparent; color: var(--muted); padding: 4px 16px; font-weight: 500; font-size: 12px; }
+  .tabs button[aria-selected="true"] { background: var(--paper); color: var(--ink); border-color: var(--line); }
+  .hint { color: var(--muted); font-size: 12px; }
+  .btn {
+    border: 0;
+    background: var(--primary);
+    color: #fff;
+    padding: 8px 16px;
+    font-weight: 600;
+  }
+  .btn:hover { background: var(--primary-2); }
+  .ghost { border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 6px 12px; font-weight: 600; font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); background: var(--soft); padding: 8px 16px; }
+  td { padding: 14px 16px; border-top: 1px solid var(--line); vertical-align: top; }
+  tr.fila { cursor: pointer; }
+  tr.fila:hover { background: var(--soft); }
+  tr.fila:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+  tr.atrasado { background: #ffdad64d; }
+  tr.atrasado:hover { background: #ffdad680; }
+  tr.cerrado { color: var(--muted); background: #f1f3f699; }
+  tr.cerrado .nombre { text-decoration: line-through; }
+  .nombre { font-weight: 600; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+  tr.cerrado .nombre { color: var(--muted); }
+  .sub { display: block; color: var(--muted); font-size: 12px; font-weight: 500; text-decoration: none; }
+  .mono { font-family: "Space Mono", ui-monospace, monospace; font-size: 13px; }
+  .badge { display: inline-flex; align-items: center; border-radius: 4px; padding: 4px 8px; font-size: 12px; font-weight: 600; background: var(--chip); color: var(--ink); }
+  .badge.atrasado { background: var(--err-bg); color: var(--err); }
+  .badge.plazo { background: var(--ok-bg); color: var(--ok); }
+  .badge.cerrado { background: var(--soft); color: var(--muted); }
+  .wrap { overflow-x: auto; }
+  .nota { margin-top: 16px; color: var(--muted); font-size: 13px; max-width: 72ch; }
+  #ficha { display: none; max-width: 880px; }
+  #ficha.abierta { display: block; }
+  #manana.oculta { display: none; }
+  .idrow { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .promesa, .ahora, .camino { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin-top: 16px; }
+  .promesa b, .k { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .dias { font-family: "Space Mono", monospace; font-size: 20px; line-height: 28px; }
+  .acciones { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .peligro { background: transparent; color: var(--err); border: 1px solid var(--err-bg); }
+  ol { list-style: none; margin: 12px 0 0; padding: 0; }
+  ol li { padding: 8px 0; border-top: 1px solid var(--line); color: var(--muted); display: flex; justify-content: space-between; gap: 12px; }
+  ol li.ahora { color: var(--primary); font-weight: 600; border: 0; margin: 0; padding: 8px 10px; background: var(--soft); border-radius: 4px; }
+  .firma { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .firma label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .firma input { font: inherit; width: 88px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; }
+  dialog { border: 1px solid var(--line); border-radius: 10px; padding: 20px; max-width: 420px; }
+  dialog::backdrop { background: #1a1b2280; }
+  dialog label { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+  dialog input, dialog select { font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 4px; color: var(--ink); }
+  dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 16px 0 0; padding: 0; }
+  #fallos { color: var(--err); }
+  @media (max-width: 800px) {
+    h1 { font-size: 28px; line-height: 34px; }
+    .grid3, .counts { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <div class="brand">Grupo VarGu<small>Carpintería a medida · Bogotá</small></div>
+    <div class="hoy" id="hoy-label"></div>
+  </div>
+</header>
+
+<main id="manana">
+  <div class="top">
+    <div>
+      <h1>Encargos de hoy</h1>
+      <p class="lede">Ejemplos con barrios de Bogotá. No son clientes de VarGu. El nombre abre el encargo. Los días se cuentan desde que entró al paso.</p>
+    </div>
+    <div class="counts" id="counts"></div>
+  </div>
+  <div class="tools">
+    <div class="tabs" role="tablist" id="tabs">
+      <button type="button" data-filtro="todos" aria-selected="true">Todos</button>
+      <button type="button" data-filtro="atrasado">Atrasados</button>
+      <button type="button" data-filtro="taller">En fabricación</button>
+      <button type="button" data-filtro="cerrado">Cerrados</button>
+    </div>
+    <button type="button" class="btn" id="btn-nueva">Nueva consulta</button>
+  </div>
+  <p class="hint">La fecha prometida aparece solo después de los planos firmados, entre 45 y 60 días hábiles. En fabricación no hay plazo por etapa.</p>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Encargo</th>
+          <th>Canal</th>
+          <th>Paso actual</th>
+          <th>Días en el paso</th>
+          <th>Fecha prometida</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody id="cuerpo"></tbody>
+    </table>
+  </div>
+  <p class="nota">El estado cambia cuando alguien marca el paso. En la reunión no se dijo quién. Si lo anota una sola persona después de preguntar área por área, la lista sigue siendo Excel.</p>
+  <p><button type="button" class="ghost" id="btn-ejemplos">Volver a los ejemplos</button></p>
+  <p id="fallos"></p>
+</main>
+
+<main id="ficha">
+  <p><button type="button" class="ghost" id="btn-volver">← Encargos de hoy</button></p>
+  <div class="idrow">
+    <div>
+      <p class="hint" id="ficha-meta"></p>
+      <h1 id="ficha-nombre"></h1>
+    </div>
+    <div class="promesa" id="ficha-promesa"></div>
+  </div>
+  <section class="ahora" id="ficha-ahora"></section>
+  <section class="camino">
+    <div class="idrow">
+      <strong>Dónde va</strong>
+      <button type="button" class="ghost" id="btn-camino">Ver camino completo</button>
+    </div>
+    <div id="camino-corto"></div>
+    <ol id="camino-largo" hidden></ol>
+  </section>
+</main>
+
+<dialog id="alta">
+  <form method="dialog" id="form-alta">
+    <strong>Nueva consulta</strong>
+    <label>Nombre del encargo<input name="nombre" required placeholder="Cocina de ejemplo"></label>
+    <label>Tipo
+      <select name="tipo">
+        <option>Cocina</option>
+        <option>Clóset</option>
+        <option>Baño</option>
+        <option>Casa completa</option>
+      </select>
+    </label>
+    <label>Canal
+      <select name="canal">
+        <option>Redes</option>
+        <option>Referido</option>
+        <option>Punto físico</option>
+      </select>
+    </label>
+    <menu>
+      <button type="button" class="ghost" id="alta-cerrar">Cancelar</button>
+      <button type="submit" class="btn" value="ok">Registrar</button>
+    </menu>
+  </form>
+</dialog>
+
+<script>
+const HOY = "2026-12-14";
+const CLAVE = "vargu-tablero-v2";
+const PASOS = [
+  { id: "consulta", nombre: "Consulta" },
+  { id: "cotizacion", nombre: "Cotización", min: 8, max: 15 },
+  { id: "presentacion", nombre: "Presentación y cambios", max: 3, puedeMorir: true },
+  { id: "acta", nombre: "Acta de inicio y contrato" },
+  { id: "medidas", nombre: "Medidas en la obra", max: 15 },
+  { id: "planos", nombre: "Planos firmados", fijaFecha: true },
+  { id: "despiece", nombre: "Despiece", fab: true },
+  { id: "prevision", nombre: "Previsión de materiales", fab: true },
+  { id: "mat", nombre: "Aprovechamiento de materia prima", fab: true, planta: 1 },
+  { id: "corte", nombre: "Corte", fab: true, planta: 2 },
+  { id: "enchape", nombre: "Enchape", fab: true, planta: 3 },
+  { id: "mecanizado", nombre: "Centro de mecanizado", fab: true, planta: 4 },
+  { id: "ensamble", nombre: "Ensamble", fab: true, planta: 5 },
+  { id: "armado", nombre: "Verificación y armado", fab: true, planta: 6 },
+  { id: "calidad", nombre: "Control de calidad", fab: true, planta: 7 },
+  { id: "embalaje", nombre: "Embalaje", fab: true, planta: 8 },
+  { id: "despacho", nombre: "Despacho", fab: true, planta: 9 },
+  { id: "instalacion", nombre: "Instalación con garantías y manuales", max: 15 }
+];
+const ix = (id) => PASOS.findIndex((p) => p.id === id);
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+
+function parseISO(s) {
+  const [y, m, d] = s.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+function iso(d) {
+  const z = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate());
+}
+function fechaCorta(s) {
+  const d = parseISO(s);
+  return d.getDate() + " " + MESES[d.getMonth()] + " " + d.getFullYear();
+}
+function fechaCabecera(s) {
+  const d = parseISO(s);
+  const nom = DIAS[d.getDay()];
+  return nom.charAt(0).toUpperCase() + nom.slice(1, 3) + " " + d.getDate() + " " + MESES[d.getMonth()] + " " + d.getFullYear();
+}
+function esFinDeSemana(d) {
+  const dia = d.getDay();
+  return dia === 0 || dia === 6;
+}
+function moverDiasHabiles(desde, n) {
+  const d = parseISO(desde);
+  const paso = n >= 0 ? 1 : -1;
+  let faltan = Math.abs(n);
+  while (faltan > 0) {
+    d.setDate(d.getDate() + paso);
+    if (!esFinDeSemana(d)) faltan -= 1;
+  }
+  return iso(d);
+}
+function diasHabilesEntre(desde, hasta) {
+  if (!desde || !hasta || hasta < desde) return -1;
+  let n = 0;
+  const d = parseISO(desde);
+  const fin = parseISO(hasta);
+  while (d < fin) {
+    d.setDate(d.getDate() + 1);
+    if (!esFinDeSemana(d)) n += 1;
+  }
+  return n;
+}
+function promesaValida(firma, prometida) {
+  const n = diasHabilesEntre(firma, prometida);
+  return n >= 45 && n <= 60;
+}
+function sumarDias(desde, n) {
+  const d = parseISO(desde);
+  d.setDate(d.getDate() + n);
+  return iso(d);
+}
+function diasEntre(desde, hasta) {
+  if (!desde || !hasta) return 0;
+  return Math.round((parseISO(hasta) - parseISO(desde)) / 86400000);
+}
+function lleva(p) {
+  return Math.max(0, diasEntre(p.desde, HOY));
+}
+function textoDias(n) {
+  return n + (n === 1 ? " día" : " días");
+}
+function pasoDe(p) {
+  return PASOS[p.paso];
+}
+function tieneFecha(p) {
+  return p.estado !== "desistio" && p.paso >= ix("planos") && !!p.fechaPrometida;
+}
+function reloj(p) {
+  if (p.estado === "desistio") return { clave: "cerrado", texto: "Desistió" };
+  if (p.estado === "entregado") return { clave: "cerrado", texto: "Instalado" };
+  const paso = pasoDe(p);
+  const d = lleva(p);
+  if (paso.max != null && d > paso.max) return { clave: "atrasado", texto: "Pasó el plazo" };
+  if (p.fechaPrometida && HOY > p.fechaPrometida) return { clave: "atrasado", texto: "Pasó la fecha prometida" };
+  if (paso.max != null) return { clave: "plazo", texto: "Dentro del plazo" };
+  if (paso.fab) return { clave: "fab", texto: "En fabricación" };
+  return { clave: "curso", texto: "En curso" };
+}
+function rango(paso) {
+  if (paso.min != null) return "plazo " + paso.min + "–" + paso.max + " días";
+  if (paso.max != null) return "plazo ~" + paso.max + " días";
+  if (paso.fab) return "sin plazo de etapa";
+  return "";
+}
+function detallePaso(paso) {
+  if (paso.planta) return "Fabricación · etapa " + paso.planta + " de 9";
+  if (paso.id === "despiece") return "Antes de las 9 etapas de fabricación";
+  if (paso.id === "prevision") return "Ya en fabricación, antes de las etapas numeradas";
+  if (paso.id === "instalacion") return "Unos 15 días después del despacho";
+  return "";
+}
+function semilla() {
+  const firmaRosales = "2026-12-08";
+  const firmaChia = moverDiasHabiles(HOY, -30);
+  const firmaChico = moverDiasHabiles(HOY, -15);
+  const firmaUsaquen = moverDiasHabiles(HOY, -40);
+  const base = (extra) => Object.assign({ estado: "activo", fechaFirma: "", fechaPrometida: "", ejemplo: true }, extra);
+  return [
+    base({ id: "calera", nombre: "Casa Completa La Calera", tipo: "Casa completa", canal: "Referido", paso: ix("medidas"), desde: sumarDias(HOY, -19) }),
+    base({ id: "cedritos", nombre: "Cocina y Barra Cedritos", tipo: "Cocina", canal: "Redes", paso: ix("presentacion"), desde: sumarDias(HOY, -6) }),
+    base({ id: "rosales", nombre: "Cocina Apto 502 Rosales", tipo: "Cocina", canal: "Referido", paso: ix("enchape"), desde: sumarDias(HOY, -3), fechaFirma: firmaRosales, fechaPrometida: moverDiasHabiles(firmaRosales, 50) }),
+    base({ id: "chia", nombre: "Clóset Principal Casa Chía", tipo: "Clóset", canal: "Punto físico", paso: ix("calidad"), desde: sumarDias(HOY, -1), fechaFirma: firmaChia, fechaPrometida: moverDiasHabiles(firmaChia, 55) }),
+    base({ id: "chico", nombre: "Baño Principal Chicó Norte", tipo: "Baño", canal: "Redes", paso: ix("corte"), desde: sumarDias(HOY, -2), fechaFirma: firmaChico, fechaPrometida: moverDiasHabiles(firmaChico, 60) }),
+    base({ id: "barbara", nombre: "Clóset Vestier Santa Bárbara", tipo: "Clóset", canal: "Punto físico", paso: ix("cotizacion"), desde: sumarDias(HOY, -11) }),
+    base({ id: "usaquen", nombre: "Cocina Abierta Usaquén", tipo: "Cocina", canal: "Referido", paso: ix("instalacion"), desde: sumarDias(HOY, -5), fechaFirma: firmaUsaquen, fechaPrometida: moverDiasHabiles(firmaUsaquen, 55) }),
+    base({ id: "chapinero", nombre: "Baño Social Chapinero Alto", tipo: "Baño", canal: "Redes", paso: ix("presentacion"), desde: sumarDias(HOY, -4), estado: "desistio" })
+  ];
+}
+
+function selfCheck() {
+  const errores = [];
+  const plantas = PASOS.filter((p) => p.planta).map((p) => p.planta).join(",");
+  if (plantas !== "1,2,3,4,5,6,7,8,9") errores.push("las nueve etapas no están en orden");
+  if (!(ix("despiece") < ix("prevision") && ix("prevision") < ix("mat"))) errores.push("despiece o previsión quedaron mal");
+  if (PASOS.some((p) => p.id === "contrato")) errores.push("acta y contrato quedaron separados");
+  const q11 = reloj({ estado: "activo", paso: ix("cotizacion"), desde: sumarDias(HOY, -11), fechaPrometida: "" });
+  const q16 = reloj({ estado: "activo", paso: ix("cotizacion"), desde: sumarDias(HOY, -16), fechaPrometida: "" });
+  if (q11.clave !== "plazo") errores.push("día 11 de cotización no queda dentro del plazo");
+  if (q16.texto !== "Pasó el plazo") errores.push("día 16 de cotización no marca el plazo");
+  const med = reloj({ estado: "activo", paso: ix("medidas"), desde: sumarDias(HOY, -19), fechaPrometida: "" });
+  if (med.texto !== "Pasó el plazo") errores.push("día 19 de medidas no marca el plazo");
+  const firma = "2026-12-14";
+  const d45 = moverDiasHabiles(firma, 45);
+  const d60 = moverDiasHabiles(firma, 60);
+  if (diasHabilesEntre(firma, d45) !== 45 || d45 !== "2027-02-15") errores.push("45 días hábiles desde el lunes 14 dic no caen el 15 feb 2027");
+  if (!promesaValida(firma, d45) || !promesaValida(firma, d60)) errores.push("45 y 60 no se aceptan");
+  if (promesaValida(firma, moverDiasHabiles(firma, 44)) || promesaValida(firma, moverDiasHabiles(firma, 61))) errores.push("una fecha fuera de 45 a 60 se acepta");
+  const fab = reloj({ estado: "activo", paso: ix("enchape"), desde: sumarDias(HOY, -3), fechaPrometida: d60 });
+  if (fab.texto !== "En fabricación" || fab.clave === "plazo") errores.push("enchape se marca como si tuviera plazo");
+  const fabTarde = reloj({ estado: "activo", paso: ix("enchape"), desde: sumarDias(HOY, -1), fechaPrometida: "2026-12-01" });
+  if (fabTarde.texto !== "Pasó la fecha prometida") errores.push("pasar la fecha prometida no marca el encargo");
+  if (tieneFecha({ estado: "activo", paso: ix("medidas"), fechaPrometida: d45 })) errores.push("hay fecha antes de los planos");
+  const rosa = semilla().find((p) => p.id === "rosales");
+  if (reloj(rosa).texto === "Dentro del plazo") errores.push("Rosales en enchape dice dentro del plazo");
+  const barbara = semilla().find((p) => p.id === "barbara");
+  if (reloj(barbara).texto !== "Dentro del plazo") errores.push("la cotización del día 11 no queda dentro del plazo");
+  return errores;
+}
+
+let encargos = [];
+let filtro = "todos";
+let abierto = null;
+let caminoAbierto = false;
+
+function guardar() {
+  localStorage.setItem(CLAVE, JSON.stringify(encargos));
+}
+function cargar() {
+  try {
+    const guardado = JSON.parse(localStorage.getItem(CLAVE) || "null");
+    if (Array.isArray(guardado) && guardado.length) {
+      encargos = guardado;
+      return;
+    }
+  } catch (e) { /* semilla */ }
+  encargos = semilla();
+}
+
+function orden(lista) {
+  const peso = { atrasado: 0, plazo: 1, fab: 1, curso: 1, cerrado: 2 };
+  return lista.slice().sort((a, b) => {
+    const d = peso[reloj(a).clave] - peso[reloj(b).clave];
+    if (d) return d;
+    return lleva(b) - lleva(a);
+  });
+}
+function visibles() {
+  return orden(encargos.filter((p) => {
+    const r = reloj(p);
+    if (filtro === "atrasado") return r.clave === "atrasado";
+    if (filtro === "taller") return p.estado === "activo" && pasoDe(p).fab;
+    if (filtro === "cerrado") return r.clave === "cerrado";
+    return true;
+  }));
+}
+
+function pintarLista() {
+  const counts = { atrasado: 0, activo: 0, cerrado: 0, taller: 0 };
+  encargos.forEach((p) => {
+    const r = reloj(p);
+    if (r.clave === "cerrado") counts.cerrado += 1;
+    else {
+      counts.activo += 1;
+      if (r.clave === "atrasado") counts.atrasado += 1;
+      if (pasoDe(p).fab) counts.taller += 1;
+    }
+  });
+  document.getElementById("counts").innerHTML =
+    '<div class="count bad"><span>Atrasados</span><b>' + counts.atrasado + '</b></div>' +
+    '<div class="count"><span>Activos</span><b>' + counts.activo + '</b></div>' +
+    '<div class="count"><span>Cerrados</span><b>' + counts.cerrado + '</b></div>';
+  document.querySelectorAll("#tabs button").forEach((b) => {
+    const n = b.dataset.filtro === "todos" ? encargos.length : b.dataset.filtro === "taller" ? counts.taller : counts[b.dataset.filtro];
+    const nombre = { todos: "Todos", atrasado: "Atrasados", taller: "En fabricación", cerrado: "Cerrados" }[b.dataset.filtro];
+    b.textContent = nombre + " (" + n + ")";
+    b.setAttribute("aria-selected", b.dataset.filtro === filtro ? "true" : "false");
+  });
+  const cuerpo = document.getElementById("cuerpo");
+  cuerpo.innerHTML = "";
+  visibles().forEach((p) => {
+    const paso = pasoDe(p);
+    const r = reloj(p);
+    const tr = document.createElement("tr");
+    tr.className = "fila " + (r.clave === "atrasado" ? "atrasado" : r.clave === "cerrado" ? "cerrado" : "");
+    tr.tabIndex = 0;
+    tr.dataset.id = p.id;
+    const subPaso = paso.planta ? '<span class="sub">Fabricación · etapa ' + paso.planta + ' de 9</span>' : "";
+    const notaDias = rango(paso);
+    const dias = p.estado === "desistio" ? "—" : textoDias(lleva(p)) + (notaDias ? '<span class="sub">' + notaDias + "</span>" : "");
+    const fecha = tieneFecha(p) ? '<span class="mono">' + fechaCorta(p.fechaPrometida) + "</span>" : "—";
+    tr.innerHTML =
+      '<td><span class="nombre">' + p.nombre + '</span><span class="sub">' + p.tipo + (p.ejemplo ? " · ejemplo" : "") + "</span></td>" +
+      "<td>" + p.canal + "</td>" +
+      "<td>" + paso.nombre + subPaso + "</td>" +
+      '<td><span class="mono">' + dias + "</span></td>" +
+      "<td>" + fecha + "</td>" +
+      '<td><span class="badge ' + r.clave + '">' + r.texto + "</span></td>";
+    tr.addEventListener("click", () => abrir(p.id));
+    tr.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abrir(p.id); }
+    });
+    cuerpo.appendChild(tr);
+  });
+}
+
+function textoReloj(p) {
+  const paso = pasoDe(p);
+  const d = lleva(p);
+  if (paso.max != null) return "Julio dio este plazo: " + (paso.min != null ? paso.min + " a " + paso.max : "unos " + paso.max) + " días. Van " + d + ".";
+  if (paso.fab) return "Julio no dio plazo para esta etapa. La fecha que vigila es la prometida.";
+  if (paso.fijaFecha) return "Al firmar se fija la entrega, entre 45 y 60 días hábiles. El fin de semana no cuenta. Los festivos de Colombia no entran en esta cuenta.";
+  if (paso.id === "acta") return "Acta y contrato van juntos. En la reunión no tienen un plazo aparte.";
+  return "Este paso no tiene un plazo dicho en la reunión.";
+}
+
+function pintarFicha() {
+  const p = encargos.find((x) => x.id === abierto);
+  if (!p) return;
+  const paso = pasoDe(p);
+  const r = reloj(p);
+  document.getElementById("ficha-meta").textContent = p.tipo + " · " + p.canal + (p.ejemplo ? " · ejemplo" : "");
+  document.getElementById("ficha-nombre").textContent = p.nombre;
+  const caja = document.getElementById("ficha-promesa");
+  if (tieneFecha(p)) {
+    const n = diasHabilesEntre(p.fechaFirma, p.fechaPrometida);
+    caja.innerHTML = '<b>Fecha prometida al cliente</b><span class="mono">' + fechaCorta(p.fechaPrometida) + "</span><span class=\"sub\">" + n + " días hábiles desde la firma (" + fechaCorta(p.fechaFirma) + ")</span>";
+  } else if (p.estado === "desistio") {
+    caja.innerHTML = "<b>Cerrado</b><span>El cliente desistió en la presentación. No hay fecha prometida.</span>";
+  } else {
+    caja.innerHTML = "<b>Fecha prometida</b><span>Todavía no. Se fija cuando el cliente firma los planos.</span>";
+  }
+  const siguiente = p.paso < PASOS.length - 1 ? PASOS[p.paso + 1] : null;
+  const activo = p.estado === "activo";
+  let acciones = "";
+  if (activo && paso.fijaFecha) {
+    const previa = moverDiasHabiles(HOY, 50);
+    acciones =
+      '<div class="firma"><label>Días hábiles<input id="dias-promesa" type="number" min="45" max="60" value="50"></label><p class="hint" id="previa-promesa">Cae el ' + fechaCorta(previa) + '</p><button type="button" class="btn" id="btn-firmar">Firmar planos y pasar a despiece</button></div>';
+  } else if (activo && siguiente) {
+    acciones = '<span class="hint">Siguiente: ' + siguiente.nombre + '</span><button type="button" class="btn" id="btn-pasar">Pasar a ' + siguiente.nombre + "</button>";
+  } else if (activo) {
+    acciones = '<span class="hint">Último paso. Al marcarlo, el encargo queda instalado.</span><button type="button" class="btn" id="btn-pasar">Marcar instalado</button>';
+  } else {
+    acciones = '<span class="hint">Este encargo ya no sigue el camino.</span>';
+  }
+  if (activo && paso.puedeMorir) {
+    acciones += '<button type="button" class="ghost peligro" id="btn-desistir">El cliente desiste</button>';
+  }
+  document.getElementById("ficha-ahora").innerHTML =
+    '<div class="grid3"><div><span class="k">Paso actual</span><h2>' + paso.nombre + "</h2><span class=\"sub\">" + (detallePaso(paso) || r.texto) + '</span></div>' +
+    '<div><span class="k">Días en este paso</span><span class="dias">' + (p.estado === "desistio" ? "—" : textoDias(lleva(p))) + '</span><span class="sub">Entró el ' + fechaCorta(p.desde) + "</span></div>" +
+    '<div><span class="k">Reloj de este paso</span><p>' + textoReloj(p) + "</p></div></div>" +
+    '<div class="acciones">' + acciones + "</div>";
+  const anterior = p.paso > 0 ? PASOS[p.paso - 1].nombre : "—";
+  const despues = siguiente ? siguiente.nombre : "—";
+  document.getElementById("camino-corto").innerHTML =
+    '<p class="hint">Antes: ' + anterior + "<br>Ahora: " + paso.nombre + "<br>Después: " + despues + "</p>";
+  const largo = document.getElementById("camino-largo");
+  largo.hidden = !caminoAbierto;
+  document.getElementById("btn-camino").textContent = caminoAbierto ? "Ocultar camino" : "Ver camino completo";
+  largo.innerHTML = "";
+  const enTaller = p.paso >= ix("despiece");
+  PASOS.forEach((item, i) => {
+    if (!enTaller && item.fab) return;
+    if (!enTaller && item.id === "instalacion") return;
+    const li = document.createElement("li");
+    if (i === p.paso && p.estado === "activo") li.className = "ahora";
+    const marca = i < p.paso ? "" : i === p.paso && p.estado === "activo" ? "ahora" : "";
+    li.innerHTML = "<span>" + item.nombre + "</span><span>" + marca + "</span>";
+    largo.appendChild(li);
+  });
+  if (!enTaller && p.estado === "activo") {
+    const li = document.createElement("li");
+    li.textContent = "Después de los planos: despiece, previsión de materiales, 9 etapas de fabricación e instalación. El taller se muestra cuando el encargo llega ahí.";
+    largo.appendChild(li);
+  }
+  const firmar = document.getElementById("btn-firmar");
+  const campo = document.getElementById("dias-promesa");
+  if (campo) {
+    campo.addEventListener("input", () => {
+      const n = Number(campo.value);
+      const previa = document.getElementById("previa-promesa");
+      previa.textContent = n >= 45 && n <= 60 ? "Cae el " + fechaCorta(moverDiasHabiles(HOY, n)) : "Tiene que estar entre 45 y 60.";
+    });
+  }
+  if (firmar) firmar.addEventListener("click", () => firmarPlanos(p.id));
+  const pasar = document.getElementById("btn-pasar");
+  if (pasar) pasar.addEventListener("click", () => pasarPaso(p.id));
+  const desistir = document.getElementById("btn-desistir");
+  if (desistir) desistir.addEventListener("click", () => {
+    const item = encargos.find((x) => x.id === p.id);
+    item.estado = "desistio";
+    guardar();
+    pintarFicha();
+  });
+}
+
+function pasarPaso(id) {
+  const p = encargos.find((x) => x.id === id);
+  if (!p || p.estado !== "activo" || pasoDe(p).fijaFecha) return;
+  if (p.paso >= PASOS.length - 1) p.estado = "entregado";
+  else {
+    p.paso += 1;
+    p.desde = HOY;
+  }
+  guardar();
+  pintarFicha();
+}
+function firmarPlanos(id) {
+  const p = encargos.find((x) => x.id === id);
+  const n = Number(document.getElementById("dias-promesa").value);
+  if (!p || n < 45 || n > 60) return;
+  p.fechaFirma = HOY;
+  p.fechaPrometida = moverDiasHabiles(HOY, n);
+  p.paso = ix("despiece");
+  p.desde = HOY;
+  guardar();
+  pintarFicha();
+}
+
+function abrir(id) {
+  abierto = id;
+  caminoAbierto = false;
+  document.getElementById("manana").classList.add("oculta");
+  document.getElementById("ficha").classList.add("abierta");
+  location.hash = id;
+  pintarFicha();
+}
+function cerrarFicha() {
+  abierto = null;
+  document.getElementById("ficha").classList.remove("abierta");
+  document.getElementById("manana").classList.remove("oculta");
+  history.replaceState(null, "", location.pathname + location.search);
+  pintarLista();
+}
+
+document.getElementById("hoy-label").textContent = fechaCabecera(HOY) + " · demostración";
+document.getElementById("tabs").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  filtro = b.dataset.filtro;
+  pintarLista();
+});
+document.getElementById("btn-volver").addEventListener("click", cerrarFicha);
+document.getElementById("btn-camino").addEventListener("click", () => {
+  caminoAbierto = !caminoAbierto;
+  pintarFicha();
+});
+document.getElementById("btn-nueva").addEventListener("click", () => document.getElementById("alta").showModal());
+document.getElementById("alta-cerrar").addEventListener("click", () => document.getElementById("alta").close());
+document.getElementById("form-alta").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const data = new FormData(ev.target);
+  const nombre = String(data.get("nombre") || "").trim();
+  if (!nombre) return;
+  const id = "n-" + Date.now();
+  encargos.push({ id, nombre, tipo: data.get("tipo"), canal: data.get("canal"), paso: ix("consulta"), desde: HOY, estado: "activo", fechaFirma: "", fechaPrometida: "", ejemplo: false });
+  guardar();
+  ev.target.reset();
+  document.getElementById("alta").close();
+  abrir(id);
+});
+document.getElementById("btn-ejemplos").addEventListener("click", () => {
+  encargos = semilla();
+  guardar();
+  cerrarFicha();
+});
+
+const fallos = selfCheck();
+document.getElementById("fallos").textContent = fallos.length ? fallos.join(" ") : "";
+cargar();
+pintarLista();
+if (location.hash) {
+  const id = location.hash.slice(1);
+  if (encargos.some((p) => p.id === id)) abrir(id);
+}
+</script>
+</body>
+</html>

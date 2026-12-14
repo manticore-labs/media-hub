@@ -15,7 +15,7 @@
 | **AC1** ≥2 casos candidatos + con quién se verificó + cuáles se pueden mostrar | Cumple | Tabla § AC1 abajo |
 | **AC2** Ficha con problema, qué hizo Manticore, qué cambió, visual, fuente; cifras solo con evidencia | Cumple | § Caso 1 y § Caso 2 (sin cifras inventadas) |
 | **AC3** Relato 60–90 s + relevancia para otro cliente | Cumple (texto listo) | § Relato + § Relevancia en cada caso; ensayar en voz antes de la demo |
-| **Evidencia** Enlace a fichas, visuales y notas de relato en el ticket | Cumple al pegar path/URL de este MD | `farmacias911/catalogo/T4-integracion-excel-apis.md` |
+| **Evidencia** Enlace a fichas, visuales y notas de relato en el ticket | Cumple al pegar path/URL de este MD | `farmacias911/notas/catalogo/T4-integracion-excel-apis.md` |
 
 ### AC1 — Casos candidatos y verificación
 
