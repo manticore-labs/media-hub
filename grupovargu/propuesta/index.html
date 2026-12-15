@@ -178,10 +178,11 @@
 <aside aria-label="Menú">
   <button type="button" class="nav" data-ir="panel"><span data-i="layout-dashboard"></span>Panel</button>
   <h4>Comercial</h4>
+  <button type="button" class="nav" data-ir="clientes"><span data-i="users"></span>Clientes</button>
   <button type="button" class="nav" data-ir="encargos"><span data-i="clipboard-list"></span>Encargos</button>
   <h4>Producción</h4>
   <button type="button" class="nav" data-ir="taller"><span data-i="tools"></span>Taller</button>
-  <button type="button" class="nav" data-ir="instalaciones"><span data-i="truck"></span>Instalaciones</button>
+  <button type="button" class="nav" data-ir="instalaciones"><span data-i="truck"></span>Despachos</button>
   <h4>Gestión</h4>
   <button type="button" class="nav" data-ir="reportes"><span data-i="chart-bar"></span>Reportes</button>
   <div class="pie">Grupo VarGu · datos de ejemplo<br><button type="button" class="enlace" id="reiniciar">Restablecer datos</button></div>
@@ -192,6 +193,9 @@
   <form id="form-alta">
     <header><div><h2 id="alta-t">Nuevo encargo</h2><p class="meta">Se registra en el paso Consulta</p></div><button type="button" class="icono-btn" data-cerrar aria-label="Cerrar"><span data-i="x"></span></button></header>
     <div class="cuerpo">
+      <label class="campo"><span>Cliente</span><input type="text" name="cliente" required autocomplete="off" list="lista-clientes" placeholder="Nombre del cliente"></label>
+      <datalist id="lista-clientes"></datalist>
+      <label class="campo"><span>Teléfono</span><input type="text" name="tel" inputmode="tel" autocomplete="off" placeholder="300 000 0000"></label>
       <label class="campo"><span>Nombre del encargo</span><input type="text" name="nombre" required autocomplete="off" placeholder="Cocina apartamento 301"></label>
       <fieldset><legend>Tipo</legend><div class="opciones" id="op-tipo"></div></fieldset>
       <fieldset><legend>Canal de ingreso</legend><div class="opciones" id="op-canal"></div></fieldset>
@@ -211,7 +215,7 @@
 <div class="aviso" role="status" hidden><span id="aviso-t"></span><button type="button" class="btn ghost" id="deshacer">Deshacer</button></div>
 
 <script>
-const HOY = "2026-12-14", CLAVE = "vargu-sistema-v1";
+const HOY = "2026-12-14", CLAVE = "vargu-sistema-v2";
 const FASES = [["Diseño", "pencil"], ["Contrato y planos", "file-text"], ["Taller", "tools"], ["Instalación", "truck"]];
 const P = (nombre, fase, extra) => Object.assign({ nombre, fase }, extra);
 const PASOS = [
@@ -262,6 +266,11 @@ function semilla() {
       firma: firmada, prometida: firma ? habiles(firmada, total) : "",
       log: [{ f: desde, t: fin || "Entró al paso " + PASOS[i].nombre, n: "" }] };
   };
+  const CLIENTE = {
+    calera: ["Familia Rojas", "300 000 0001"], cedritos: ["Laura Gómez", "300 000 0002"], barbara: ["Familia Rojas", "300 000 0001"],
+    rosales: ["Andrés Peña", "300 000 0003"], chia: ["Marta Ruiz", "300 000 0004"], chico: ["Carlos Díaz", "300 000 0005"],
+    usaquen: ["Diana Torres", "300 000 0006"], chapinero: ["Julián Mora", "300 000 0007"]
+  };
   return [
     e(1, "calera", "Casa completa La Calera", "Casa completa", "Referido", 4, 19),
     e(2, "cedritos", "Cocina y barra Cedritos", "Cocina", "Redes", 2, 6),
@@ -271,7 +280,7 @@ function semilla() {
     e(6, "chico", "Baño principal Chicó Norte", "Baño", "Redes", 9, 2, 15, 60),
     e(7, "usaquen", "Cocina abierta Usaquén", "Cocina", "Referido", 17, 5, 40, 55),
     e(8, "chapinero", "Baño social Chapinero Alto", "Baño", "Redes", 2, 4, 0, 0, "El cliente desistió")
-  ];
+  ].map((p) => Object.assign(p, { cliente: CLIENTE[p.id][0], tel: CLIENTE[p.id][1], despacho: "", instalacion: "" }));
 }
 let datos;
 try { datos = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { datos = null; }
@@ -294,12 +303,37 @@ function kpi(k, icono, valor, nota, pct, tarde, f) {
 function tabla(l) {
   if (!l.length) return '<p class="meta">No hay encargos con ese criterio.</p>';
   return '<div class="scroll"><table><thead><tr><th>Código</th><th>Encargo</th><th>Canal</th><th>Paso actual</th><th>En el paso</th><th>Entrega prometida</th><th>Estado</th></tr></thead><tbody>' +
-    l.map((p) => '<tr data-abrir="' + p.id + '"><td class="codigo">' + p.codigo + '</td><td><button type="button" class="enlace" data-abrir="' + p.id + '">' + esc(p.nombre) + "</button><small>" + p.tipo + "</small></td><td>" + p.canal + "</td><td>" + paso(p) +
+    l.map((p) => '<tr data-abrir="' + p.id + '"><td class="codigo">' + p.codigo + '</td><td><button type="button" class="enlace" data-abrir="' + p.id + '">' + esc(p.nombre) + "</button><small>" + p.tipo + " · " + esc(p.cliente) + "</small></td><td>" + p.canal + "</td><td>" + paso(p) +
       "<small>" + (p.fin ? "" : FASES[PASOS[p.paso].fase][0]) + "</small></td><td>" + (p.fin ? "—" : dias(lleva(p))) + "<small>" + (!p.fin && PASOS[p.paso].max ? "plazo " + plazo(PASOS[p.paso]) : "") + "</small></td><td>" + corta(p.prometida) + "</td><td>" + pill(estado(p)) + "</td></tr>").join("") + "</tbody></table></div>";
 }
 const alerta = (p, nota) => '<button type="button" class="alerta" data-abrir="' + p.id + '"><span><strong>' + esc(p.nombre) + "</strong><small>" + nota + "</small></span>" + pill(estado(p)) + "</button>";
 
+function documentos(p) {
+  const d = (nombre, listo, hecho) => ({ nombre, listo, estado: listo ? hecho : "Pendiente" });
+  return [
+    d("Cotización", p.paso > 1, "Presentada"),
+    d("Acta de inicio", p.paso > 3, "Firmada"),
+    d("Contrato", p.paso > 3, "Firmado"),
+    d("Planos de producción", !!p.prometida, "Firmados"),
+    d("Garantías", p.fin === "Instalado", "Entregadas"),
+    d("Manuales de funcionamiento", p.fin === "Instalado", "Entregados")
+  ];
+}
+const clientes = () => [...new Set(datos.map((p) => p.cliente))].sort((a, b) => a.localeCompare(b)).map((nombre) => {
+  const suyos = datos.filter((p) => p.cliente === nombre);
+  return { nombre, tel: suyos[suyos.length - 1].tel, suyos };
+});
+const enlaceCliente = (n) => '<button type="button" class="enlace" data-cliente="' + esc(n) + '">' + esc(n) + "</button>";
+const tarde = (p) => p.instalacion && p.prometida && p.instalacion > p.prometida;
+const programable = (p) => !p.fin && p.paso >= 6;
+
 const PANTALLAS = {
+  clientes() {
+    return titulo("Comercial", "Clientes", "Quién pidió cada encargo y por dónde llegó", nuevoBtn()) +
+      '<section class="card"><div class="scroll"><table><thead><tr><th>Cliente</th><th>Teléfono</th><th>Llegó por</th><th>Encargos</th><th>Activos</th></tr></thead><tbody>' +
+      clientes().map((c) => "<tr><td>" + enlaceCliente(c.nombre) + "</td><td>" + (esc(c.tel) || "—") + "</td><td>" + [...new Set(c.suyos.map((p) => p.canal))].join(", ") +
+        "</td><td>" + c.suyos.length + "</td><td>" + c.suyos.filter((p) => !p.fin).length + "</td></tr>").join("") + "</tbody></table></div></section>";
+  },
   panel() {
     const n = (k) => datos.filter((p) => estado(p) === k).length;
     const urg = orden(datos.filter((p) => ["rojo", "amar"].includes(estado(p))));
@@ -318,7 +352,7 @@ const PANTALLAS = {
     return titulo("Comercial", "Encargos", "Todos los encargos, desde la consulta hasta la entrega", nuevoBtn()) +
       '<section class="card"><div class="cab"><div class="filtros">' + [["", "Todos"], ...Object.entries(ESTADOS)].map(([k, t]) =>
         '<button type="button" data-filtro="' + k + '" aria-pressed="' + (filtro === k) + '">' + t + " (" + datos.filter((p) => !k || estado(p) === k).length + ")</button>").join("") +
-      '</div><label class="buscar">' + ic("search") + '<input id="q" type="search" aria-label="Buscar por nombre o código" placeholder="Buscar nombre o código" value="' + esc(busqueda) + '"></label></div><div id="lista">' + lista() + "</div></section>";
+      '</div><label class="buscar">' + ic("search") + '<input id="q" type="search" aria-label="Buscar por nombre o código" placeholder="Buscar nombre, cliente o código" value="' + esc(busqueda) + '"></label></div><div id="lista">' + lista() + "</div></section>";
   },
   taller() {
     return titulo("Producción", "Taller", "Despiece, previsión de materiales y 9 etapas de fabricación") + '<div class="tablero">' +
@@ -329,8 +363,13 @@ const PANTALLAS = {
       }).join("") + "</div>";
   },
   instalaciones() {
-    return titulo("Producción", "Instalaciones", "Encargos en despacho o instalación, y los ya instalados") +
-      '<section class="card">' + tabla(datos.filter((p) => p.fin === "Instalado" || (!p.fin && p.paso >= 16))) + "</section>";
+    const l = datos.filter((p) => p.fin === "Instalado" || programable(p)).sort((x, y) => (x.prometida || "9").localeCompare(y.prometida || "9"));
+    return titulo("Producción", "Despachos e instalaciones", "Programación contra la fecha prometida al cliente") +
+      '<section class="card"><div class="scroll"><table><thead><tr><th>Encargo</th><th>Paso actual</th><th>Despacho</th><th>Instalación</th><th>Entrega prometida</th><th></th></tr></thead><tbody>' +
+      l.map((p) => '<tr><td><button type="button" class="enlace" data-abrir="' + p.id + '">' + esc(p.nombre) + "</button><small>" + esc(p.cliente) + "</small></td><td>" + paso(p) + "</td><td>" +
+        (p.despacho ? corta(p.despacho) : "Sin programar") + "</td><td>" + (p.instalacion ? corta(p.instalacion) : "Sin programar") + (tarde(p) ? '<br><span class="pill p-rojo">Después de lo prometido</span>' : "") +
+        "</td><td>" + corta(p.prometida) + "</td><td>" + (programable(p) ? '<button type="button" class="enlace" data-programar="' + p.id + '">Programar</button>' : "") + "</td></tr>").join("") +
+      "</tbody></table></div></section>";
   },
   reportes() {
     const bloque = (t, filas) => '<section class="card"><h2>' + t + "</h2>" + filas.map(([k, v]) => "<h3>" + k + " · " + v + '</h3><div class="barra"><i style="width:' + (v / datos.length * 100) + '%"></i></div>').join("") + "</section>";
@@ -341,7 +380,7 @@ const PANTALLAS = {
 };
 function lista() {
   const q = busqueda.trim().toLowerCase();
-  return tabla(orden(datos.filter((p) => (!filtro || estado(p) === filtro) && (p.nombre + " " + p.codigo).toLowerCase().includes(q))));
+  return tabla(orden(datos.filter((p) => (!filtro || estado(p) === filtro) && (p.nombre + " " + p.codigo + " " + p.cliente).toLowerCase().includes(q))));
 }
 
 function ficha(p) {
@@ -356,20 +395,25 @@ function ficha(p) {
       const h = o.i < hechos, a = o.i === p.paso && !p.fin;
       return '<li class="' + (a ? "actual" : h ? "hecho" : "") + '">' + ic(h || a ? "circle-check" : "circle") + o.x.nombre + "</li>";
     }).join("") + "</ul></section>").join("") + "</div>";
+  } else if (pestana === "documentos") {
+    cuerpo = '<section class="card"><p class="meta">El estado se actualiza solo al registrar cada avance.</p><div class="scroll"><table><thead><tr><th>Entregable al cliente</th><th>Estado</th></tr></thead><tbody>' +
+      documentos(p).map((x) => "<tr><td>" + x.nombre + '</td><td><span class="pill p-' + (x.listo ? "verde" : "gris") + '">' + x.estado + "</span></td></tr>").join("") + "</tbody></table></div></section>";
   } else if (pestana === "bitacora") {
     cuerpo = '<section class="card"><div class="scroll"><table><thead><tr><th>Fecha</th><th>Movimiento</th><th>Observación</th></tr></thead><tbody>' +
       p.log.slice().reverse().map((l) => "<tr><td>" + corta(l.f) + "</td><td>" + l.t + "</td><td>" + (esc(l.n) || "—") + "</td></tr>").join("") + "</tbody></table></div></section>";
   } else {
-    cuerpo = '<div class="dos"><section class="card"><h2>Datos del encargo</h2><dl>' + dato("Código", p.codigo) + dato("Tipo", p.tipo) + dato("Canal de ingreso", p.canal) +
+    cuerpo = '<div class="dos"><section class="card"><h2>Datos del encargo</h2><dl>' + dato("Código", p.codigo) + dato("Cliente", enlaceCliente(p.cliente)) + dato("Teléfono", esc(p.tel) || "—") + dato("Tipo", p.tipo) + dato("Canal de ingreso", p.canal) +
       dato("Fase", p.fin ? "Cerrado" : FASES[s.fase][0]) + dato("Paso actual", paso(p)) + "</dl></section>" +
       '<section class="card"><h2>Plazos y fechas</h2><dl>' + dato("Entró al paso", corta(p.desde)) + dato("Plazo del paso", p.fin ? "—" : plazo(s)) + dato("Planos firmados", corta(p.firma)) +
-      dato("Entrega prometida", p.prometida ? corta(p.prometida) : "Se fija al firmar los planos") + "</dl></section></div>";
+      dato("Entrega prometida", p.prometida ? corta(p.prometida) : "Se fija al firmar los planos") +
+      dato("Despacho programado", corta(p.despacho)) + dato("Instalación programada", corta(p.instalacion)) + "</dl></section></div>";
   }
-  const tabs = [["datos", "Datos generales"], ["camino", "Camino del encargo"], ["bitacora", "Bitácora (" + p.log.length + ")"]];
+  const tabs = [["datos", "Datos generales"], ["camino", "Camino del encargo"], ["documentos", "Documentos"], ["bitacora", "Bitácora (" + p.log.length + ")"]];
   return titulo("Comercial › Encargos", "Ficha del encargo", "Seguimiento y registro de avance") +
     '<section class="card perfil"><div class="sigla">' + esc(p.nombre.split(" ").slice(0, 2).map((w) => w[0]).join("").toUpperCase()) + '</div><div class="datos"><h2>' + esc(p.nombre) + "</h2>" + pill(estado(p)) +
-    '<p class="meta">' + p.codigo + '</p><div class="chips"><span class="pill p-gris">' + p.tipo + '</span><span class="pill p-gris">Canal: ' + p.canal + "</span></div></div>" +
-    (p.fin ? "" : '<div class="acciones">' + (s.puedeMorir ? '<button type="button" class="btn ghost" data-desiste>El cliente desiste</button>' : "") + '<button type="button" class="btn" data-avance>' + ic("check") + "Registrar avance</button></div>") + "</section>" +
+    '<p class="meta">' + p.codigo + '</p><div class="chips"><span class="pill p-gris">Cliente: ' + esc(p.cliente) + '</span><span class="pill p-gris">' + p.tipo + '</span><span class="pill p-gris">Canal: ' + p.canal + "</span></div></div>" +
+    (p.fin ? "" : '<div class="acciones">' + (s.puedeMorir ? '<button type="button" class="btn ghost" data-cambio>Registrar cambio de diseño</button><button type="button" class="btn ghost" data-desiste>El cliente desiste</button>' : "") +
+      (programable(p) ? '<button type="button" class="btn ghost" data-programar="' + p.id + '">Programar despacho e instalación</button>' : "") + '<button type="button" class="btn" data-avance>' + ic("check") + "Registrar avance</button></div>") + "</section>" +
     '<div class="kpis">' + kpi("Paso actual", "arrow-right", p.fin ? "—" : p.paso + 1 + " de " + PASOS.length, paso(p), hechos / PASOS.length * 100, false) +
     kpi("Días en el paso", "clock", p.fin ? "—" : d, p.fin ? "Encargo cerrado" : "Plazo: " + plazo(s), !p.fin && s.max ? d / s.max * 100 : null, !p.fin && s.max && d > s.max) +
     kpi("Entrega prometida", "calendar", p.prometida ? corta(p.prometida) : "Sin fecha", p.prometida ? "Firma: " + corta(p.firma) : "Falta firmar planos", null) +
@@ -381,8 +425,10 @@ const ruta = () => location.hash.slice(1) || "panel";
 function pintar() {
   const h = ruta();
   actual = datos.find((p) => h === "e/" + p.id) || null;
-  const vista = actual ? "encargos" : PANTALLAS[h] ? h : "panel";
-  $("#vista").innerHTML = actual ? ficha(actual) : PANTALLAS[vista]();
+  const c = h.startsWith("c/") ? clientes().find((x) => x.nombre === decodeURIComponent(h.slice(2))) : null;
+  const vista = actual ? "encargos" : c ? "clientes" : PANTALLAS[h] ? h : "panel";
+  $("#vista").innerHTML = actual ? ficha(actual) : c ? titulo("Comercial › Clientes", esc(c.nombre), "Teléfono: " + (esc(c.tel) || "sin registrar"), nuevoBtn()) +
+    '<section class="card">' + tabla(orden(c.suyos)) + "</section>" : PANTALLAS[vista]();
   document.querySelectorAll("aside .nav").forEach((b) => {
     if (b.dataset.ir === vista) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
@@ -402,15 +448,28 @@ function cambiar(p, mensaje, hacer) {
   clearTimeout(reloj);
   reloj = setTimeout(ocultarAviso, 12000);
 }
-function abrirAvance(desiste) {
-  const s = PASOS[actual.paso], sig = PASOS[actual.paso + 1];
-  $("#form-avance").dataset.desiste = desiste ? "1" : "";
-  $("#avance-t").textContent = desiste ? "Cerrar por desistimiento" : "Registrar avance";
+function abrirProgramar(id) {
+  actual = datos.find((p) => p.id === id);
+  $("#form-avance").dataset.modo = "programar";
+  $("#avance-t").textContent = "Programar despacho e instalación";
   $("#avance-sub").textContent = actual.codigo + " · " + actual.nombre;
-  $("#avance-ok").textContent = desiste ? "Cerrar encargo" : "Guardar avance";
-  $("#avance-cuerpo").innerHTML = "<dl><dt>Paso actual</dt><dd>" + s.nombre + "</dd><dt>" + (desiste ? "Resultado" : "Pasa a") + "</dt><dd>" + (desiste ? "El cliente desistió" : sig ? sig.nombre : "Instalado") + "</dd></dl>" +
-    (s.fijaFecha && !desiste ? '<label class="campo"><span>Días hábiles para la entrega (45 a 60)</span><input type="number" id="plazo" min="45" max="60" value="50"></label><p class="meta" id="previa">Entrega: ' + corta(habiles(HOY, 50)) + "</p>" : "") +
-    '<label class="campo"><span>Observación (opcional)</span><textarea id="nota" rows="4" placeholder="Qué se acordó o qué falta"></textarea></label>';
+  $("#avance-ok").textContent = "Guardar fechas";
+  $("#avance-cuerpo").innerHTML = "<dl><dt>Entrega prometida</dt><dd>" + corta(actual.prometida) + "</dd></dl>" +
+    '<label class="campo"><span>Fecha de despacho</span><input type="date" id="f-despacho" min="' + HOY + '" value="' + actual.despacho + '"></label>' +
+    '<label class="campo"><span>Fecha de instalación</span><input type="date" id="f-instalacion" min="' + HOY + '" value="' + actual.instalacion + '"></label><p class="meta" id="error"></p>';
+  $("#avance").showModal();
+}
+function abrirAvance(modo) {
+  const desiste = modo === "desiste", cambio = modo === "cambio";
+  const s = PASOS[actual.paso], sig = PASOS[actual.paso + 1];
+  $("#form-avance").dataset.modo = modo || "";
+  $("#avance-t").textContent = desiste ? "Cerrar por desistimiento" : cambio ? "Registrar cambio de diseño" : "Registrar avance";
+  $("#avance-sub").textContent = actual.codigo + " · " + actual.nombre;
+  $("#avance-ok").textContent = desiste ? "Cerrar encargo" : cambio ? "Guardar cambio" : "Guardar avance";
+  $("#avance-cuerpo").innerHTML = "<dl><dt>Paso actual</dt><dd>" + s.nombre + "</dd><dt>" + (desiste ? "Resultado" : "Pasa a") + "</dt><dd>" + (desiste ? "El cliente desistió" : cambio ? "Sigue en el mismo paso" : sig ? sig.nombre : "Instalado") + "</dd></dl>" +
+    (s.fijaFecha && !modo ? '<label class="campo"><span>Días hábiles para la entrega (45 a 60)</span><input type="number" id="plazo" min="45" max="60" value="50"></label><p class="meta" id="previa">Entrega: ' + corta(habiles(HOY, 50)) + "</p>" : "") +
+    (!sig && !modo ? '<fieldset><legend>Entrega al cliente</legend><label><input type="checkbox" id="garantia"> Garantías entregadas</label><br><label><input type="checkbox" id="manuales"> Manuales de funcionamiento entregados</label></fieldset>' : "") +
+    '<label class="campo"><span>' + (cambio ? "Qué cambia en el diseño" : "Observación (opcional)") + '</span><textarea id="nota" rows="4" placeholder="Qué se acordó o qué falta"></textarea></label><p class="meta" id="error"></p>';
   $("#avance").showModal();
 }
 
@@ -419,13 +478,16 @@ document.addEventListener("click", (ev) => {
   if (!b) return;
   const d = b.dataset;
   if (d.ir) ir(d.ir);
+  else if (d.cliente) ir("c/" + encodeURIComponent(d.cliente));
+  else if (d.programar) abrirProgramar(d.programar);
+  else if (b.hasAttribute("data-cambio")) abrirAvance("cambio");
   else if (d.abrir) { pestana = "datos"; ir("e/" + d.abrir); }
   else if (d.kpi) { filtro = d.kpi === "todos" ? "" : d.kpi; busqueda = ""; ir("encargos"); }
   else if (d.filtro !== undefined) { filtro = d.filtro; pintar(); }
   else if (d.tab) { pestana = d.tab; pintar(); }
-  else if (b.hasAttribute("data-nuevo")) { $("#form-alta").reset(); $("#alta").showModal(); }
-  else if (b.hasAttribute("data-avance")) abrirAvance(false);
-  else if (b.hasAttribute("data-desiste")) abrirAvance(true);
+  else if (b.hasAttribute("data-nuevo")) { $("#form-alta").reset(); $("#lista-clientes").innerHTML = clientes().map((c) => '<option value="' + esc(c.nombre) + '">').join(""); $("#alta").showModal(); }
+  else if (b.hasAttribute("data-avance")) abrirAvance("");
+  else if (b.hasAttribute("data-desiste")) abrirAvance("desiste");
   else if (b.hasAttribute("data-cerrar")) b.closest("dialog").close();
   else if (b.id === "reiniciar") { datos = semilla(); guardar(); filtro = busqueda = ""; ocultarAviso(); ir("panel"); }
   else if (b.id === "deshacer" && previo) {
@@ -442,13 +504,27 @@ document.addEventListener("input", (ev) => {
 });
 $("#form-avance").addEventListener("submit", (ev) => {
   ev.preventDefault();
+  const modo = ev.target.dataset.modo;
+  if (modo === "programar") {
+    const sale = $("#f-despacho").value, instala = $("#f-instalacion").value;
+    if (!sale || !instala || instala < sale) { $("#error").textContent = "Elija las dos fechas. La instalación no puede ser antes del despacho."; return; }
+    $("#avance").close();
+    cambiar(actual, "Fechas guardadas", (p) => {
+      p.despacho = sale; p.instalacion = instala;
+      p.log.push({ f: HOY, t: "Despacho " + corta(sale) + " · instalación " + corta(instala), n: "" });
+    });
+    return;
+  }
   const campo = $("#plazo"), n = campo ? Number(campo.value) : 0;
   if (campo && !(n >= 45 && n <= 60)) { $("#previa").textContent = "Escriba un número entre 45 y 60."; campo.focus(); return; }
-  const desiste = ev.target.dataset.desiste, nota = $("#nota").value.trim();
+  const desiste = modo === "desiste", nota = $("#nota").value.trim();
+  if (modo === "cambio" && !nota) { $("#error").textContent = "Describa el cambio."; $("#nota").focus(); return; }
+  if ($("#garantia") && !($("#garantia").checked && $("#manuales").checked)) { $("#error").textContent = "Para cerrar, entregue las garantías y los manuales."; return; }
   $("#avance").close();
   cambiar(actual, "Avance guardado", (p) => {
     let texto;
-    if (desiste) texto = p.fin = "El cliente desistió";
+    if (modo === "cambio") texto = "Cambio de diseño";
+    else if (desiste) texto = p.fin = "El cliente desistió";
     else if (p.paso === PASOS.length - 1) texto = p.fin = "Instalado";
     else {
       if (campo) { p.firma = HOY; p.prometida = habiles(HOY, n); }
@@ -463,9 +539,11 @@ $("#op-canal").innerHTML = opciones("canal", [["Redes", "device-mobile"], ["Refe
 $("#form-alta").addEventListener("submit", (ev) => {
   ev.preventDefault();
   const f = new FormData(ev.target), nombre = String(f.get("nombre")).trim();
-  if (!nombre) return;
+  const cliente = String(f.get("cliente")).trim();
+  if (!nombre || !cliente) return;
+  const tel = String(f.get("tel")).trim() || (clientes().find((c) => c.nombre === cliente) || {}).tel || "";
   const id = "n-" + Date.now(), num = datos.length + 1;
-  datos.push({ id, codigo: "VG-2026-" + String(num).padStart(3, "0"), nombre, tipo: f.get("tipo"), canal: f.get("canal"), paso: 0, desde: HOY, fin: "", firma: "", prometida: "", log: [{ f: HOY, t: "Encargo registrado", n: "" }] });
+  datos.push({ id, cliente, tel, despacho: "", instalacion: "", codigo: "VG-2026-" + String(num).padStart(3, "0"), nombre, tipo: f.get("tipo"), canal: f.get("canal"), paso: 0, desde: HOY, fin: "", firma: "", prometida: "", log: [{ f: HOY, t: "Encargo registrado", n: "" }] });
   guardar(); $("#alta").close(); previo = null; ocultarAviso(); pestana = "datos"; ir("e/" + id);
 });
 document.querySelectorAll("[data-i]").forEach((s) => { s.innerHTML = ic(s.dataset.i); });
